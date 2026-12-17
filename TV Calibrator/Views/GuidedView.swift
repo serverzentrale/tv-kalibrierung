@@ -23,7 +23,7 @@ struct GuidedView: View {
             if let m = guided.message {
                 TipRow(tone: .limit, text: m)
                 if !guided.tv.isDemo && guided.app.cameraBlocker != nil {
-                    Button("Set up the camera") { showingCamera = true }
+                    Button("Kamera einrichten") { showingCamera = true }
                         .buttonStyle(SecondaryButtonStyle())
                 }
             }
@@ -82,7 +82,7 @@ struct GuidedScreen: View {
 
     var title: String {
         guided.progress.step == .check && guided.checkReport != nil && !guided.runner.running
-            ? "Check and fine-tune" : guided.progress.step.label
+            ? "Prüfen und fein abstimmen" : guided.progress.step.label
     }
 
     var body: some View {
@@ -97,7 +97,7 @@ struct GuidedScreen: View {
         .pinnedActionHost()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if guided.runner.running {
-                Button("Cancel") { guided.runner.cancel() }
+                Button("Abbrechen") { guided.runner.cancel() }
                     .buttonStyle(SecondaryButtonStyle())
                     .padding(.horizontal, 20)
                     .padding(.top, 8)
@@ -142,7 +142,7 @@ private struct GuidedContextHeader: View {
                         .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityHint("Shows all the steps, to go back or ahead")
+                    .accessibilityHint("Zeigt alle Schritte, um zurück oder vor zu springen")
                     Spacer(minLength: 0)
                 } else {
                     Text(guided.tv.name)
@@ -174,7 +174,7 @@ struct StepBar: View {
     /// "Step 3 of 7".
     static func position(of step: GuideStep) -> String {
         let i = (GuideStep.stepper.firstIndex(of: shown(step)) ?? 0) + 1
-        return "Step \(i) of \(GuideStep.stepper.count)"
+        return "Schritt \(i) von \(GuideStep.stepper.count)"
     }
 
     var current: GuideStep { Self.shown(guided.progress.step) }
@@ -206,7 +206,7 @@ struct StepBar: View {
                         .contentShape(RoundedRectangle(cornerRadius: 8))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(step.label), step \(i + 1)\(now ? ", current" : done ? ", done" : "")")
+                    .accessibilityLabel("\(step.label), Schritt \(i + 1)\(now ? ", aktuell" : done ? ", erledigt" : "")")
                 }
             }
             HStack(alignment: .firstTextBaseline) {
@@ -214,7 +214,7 @@ struct StepBar: View {
                     .font(.captionBrand)
                     .foregroundStyle(Theme.accent)
                 Spacer(minLength: 8)
-                Text(Self.position(of: guided.progress.step) + " · tap a step to jump")
+                Text(Self.position(of: guided.progress.step) + " · Schritt antippen zum Springen")
                     .font(.small)
                     .secondaryText()
             }
@@ -236,8 +236,8 @@ struct SetupStep: View {
     var brandName: String { brand == .other ? "TV" : brand.label }
 
     var body: some View {
-        Walkthrough(pages: pages, finishTitle: "Start: measure the TV as it is",
-                    section: "Getting ready") {
+        Walkthrough(pages: pages, finishTitle: "Start: den TV so messen, wie er ist",
+                    section: "Vorbereitung") {
             guided.go(.before, markDone: .setup)
         }
         .id(mode)
@@ -245,27 +245,27 @@ struct SetupStep: View {
 
     var pages: [WalkPage] {
         var p: [WalkPage] = [
-            WalkPage(symbol: "rectangle.stack", tint: mode.tint, title: "Calibrating \(mode.label)",
+            WalkPage(symbol: "rectangle.stack", tint: mode.tint, title: "\(mode.label) kalibrieren",
                      text: formatText, art: AnyView(FormatOrderArt(current: mode))),
             WalkPage(symbol: mode.onYouTube ? "play.circle" : "externaldrive", tint: mode.tint,
-                     title: mode.onYouTube ? "The \(mode.label) videos are on YouTube" : "Download the \(mode.label) patterns",
+                     title: mode.onYouTube ? "Die \(mode.label)-Videos sind auf YouTube" : "\(mode.label)-Testbilder herunterladen",
                      text: "",
                      art: AnyView(GuidedSourceHero(mode: mode)),
                      extra: AnyView(sourceExtra)),
             WalkPage(symbol: "", tint: Theme.accent,
-                     title: guided.tv.isDemo ? "On a real TV: picture settings" : "Set up the \(brandName)",
-                     text: "On the TV, open Picture and match these.",
+                     title: guided.tv.isDemo ? "An einem echten TV: Bildeinstellungen" : "\(brandName) einstellen",
+                     text: "Öffne am TV das Menü Bild und stell Folgendes ein.",
                      extra: AnyView(settingsExtra)),
-            WalkPage(symbol: "moon", title: "Dim the room",
+            WalkPage(symbol: "moon", title: "Raum abdunkeln",
                      text: "", art: AnyView(DarkRoomArt()),
                      extra: AnyView(roomExtra)),
-            WalkPage(symbol: "iphone", title: "Place the phone",
-                     text: "Keep the yellow box inside the grey patch, and don’t move the phone once you start.",
+            WalkPage(symbol: "iphone", title: "iPhone platzieren",
+                     text: "Halte das gelbe Kästchen im grauen Feld und bewege das iPhone nicht mehr, sobald du startest.",
                      art: AnyView(PlacementArt()),
-                     lead: "A hand's length (15–30 cm) from the TV, facing its middle, not touching the screen."),
+                     lead: "Eine Handlänge (15–30 cm) vor dem TV, auf die Mitte gerichtet, ohne den Bildschirm zu berühren."),
         ]
         if !guided.tv.isDemo {
-            p.append(WalkPage(symbol: "", title: "Get the camera ready",
+            p.append(WalkPage(symbol: "", title: "Kamera vorbereiten",
                               text: "", extra: AnyView(cameraExtra)))
         }
         return p
@@ -274,22 +274,22 @@ struct SetupStep: View {
     var formatText: String {
         switch mode {
         case .sdr:
-            return "Start with everyday TV. Each format keeps its own settings on the TV."
+            return "Fang mit normalem Fernsehen an. Jedes Format hat am TV eigene Einstellungen."
         case .hdr10:
-            return "The TV has separate settings for HDR, so it’s calibrated after SDR."
+            return "Der TV hat eigene Einstellungen für HDR, deshalb wird es nach SDR kalibriert."
         case .hdr10p, .dv:
-            return "Advanced: do SDR and HDR10 first. \(mode.label) has its own settings on the TV."
+            return "Fortgeschritten: erst SDR und HDR10. \(mode.label) hat am TV eigene Einstellungen."
         }
     }
 
     var sourceExtra: some View {
         VStack(alignment: .leading, spacing: 12) {
             GuidedNoticeCard(
-                title: mode.onYouTube ? "Only play videos whose title starts with ‘\(mode.packPrefix)’"
-                                      : "Only play files whose name starts with ‘\(mode.packPrefix)’",
+                title: mode.onYouTube ? "Nur Videos abspielen, deren Titel mit „\(mode.packPrefix)“ beginnt"
+                                      : "Nur Dateien abspielen, deren Name mit „\(mode.packPrefix)“ beginnt",
                 titleColour: Theme.accent,
-                text: (mode == .sdr ? "The TV should show no HDR badge. " : "The TV should show its \(mode.badge) badge. ")
-                    + "You start each video with the TV's remote.")
+                text: (mode == .sdr ? "Der TV sollte kein HDR-Symbol anzeigen. " : "Der TV sollte sein \(mode.badge)-Symbol anzeigen. ")
+                    + "Jedes Video startest du mit der Fernbedienung des TVs.")
             PatternLinkButton(mode: mode)
         }
     }
@@ -297,7 +297,7 @@ struct SetupStep: View {
     var settingsExtra: some View {
         VStack(alignment: .leading, spacing: 12) {
             GuidedSettingsList(items: brand.setup(mode))
-            Text("Menu names may vary a little by \(brandName) model.")
+            Text("Die Menünamen können je nach \(brandName)-Modell etwas abweichen.")
                 .font(.captionBrand)
                 .secondaryText()
                 .fixedSize(horizontal: false, vertical: true)
@@ -306,7 +306,7 @@ struct SetupStep: View {
 
     var roomExtra: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Lights off, curtains closed, and the TV on for 20–30 minutes first: screens shift as they warm up.")
+            Text("Licht aus, Vorhänge zu, und den TV vorher 20–30 Minuten laufen lassen: Bildschirme verändern sich beim Aufwärmen.")
                 .font(.bodyBrand)
                 .secondaryText()
                 .lineSpacing(4)
@@ -318,7 +318,7 @@ struct SetupStep: View {
         VStack(alignment: .leading, spacing: 12) {
             Button(action: openCamera) { CameraStatusRow() }
                 .buttonStyle(.plain)
-            Text("Next, the app measures the TV as it is, for your before and after. About two minutes.")
+            Text("Als Nächstes misst die App den TV so, wie er ist, für deinen Vorher-Nachher-Vergleich. Etwa zwei Minuten.")
                 .font(.captionBrand)
                 .secondaryText()
                 .fixedSize(horizontal: false, vertical: true)
@@ -336,8 +336,8 @@ private struct GuidedSourceHero: View {
                 .font(.system(size: 36, weight: .light))
                 .foregroundStyle(Theme.tealBright)
             Text(mode.onYouTube
-                 ? "Play the videos in your TV’s YouTube app, or cast from your iPhone."
-                 : "Copy the \(mode.packFolder) folder to a USB stick and play the files with the TV’s media player.")
+                 ? "Spiel die Videos in der YouTube-App deines TVs ab oder streame sie vom iPhone."
+                 : "Kopier den Ordner \(mode.packFolder) auf einen USB-Stick und spiel die Dateien mit dem Mediaplayer des TVs ab.")
                 .font(Font.brand(20, .semibold, relativeTo: .title3))
                 .foregroundStyle(.white)
                 .minimumScaleFactor(0.8)
@@ -430,10 +430,10 @@ struct PatternLinkButton: View {
 
     var body: some View {
         if mode.onYouTube, let url = links.links.playlist(mode) {
-            Link(destination: url) { Label("Open the \(mode.label) playlist", systemImage: "play.rectangle") }
+            Link(destination: url) { Label("\(mode.label)-Playlist öffnen", systemImage: "play.rectangle") }
                 .buttonStyle(SecondaryButtonStyle())
         } else if !mode.onYouTube, let url = links.links.download(mode) {
-            Link(destination: url) { Label("Download the \(mode.label) patterns", systemImage: "square.and.arrow.down") }
+            Link(destination: url) { Label("\(mode.label)-Testbilder herunterladen", systemImage: "square.and.arrow.down") }
                 .buttonStyle(SecondaryButtonStyle())
         }
     }
@@ -447,13 +447,13 @@ struct PatternSourceCard: View {
         Card(spacing: 12) {
             HStack(spacing: 10) {
                 ModeBadge(mode: mode)
-                Text(mode.onYouTube ? "Patterns on YouTube" : "Pattern files to download")
+                Text(mode.onYouTube ? "Testbilder auf YouTube" : "Testbild-Dateien zum Herunterladen")
                     .font(.headlineBrand)
                     .foregroundStyle(.white)
             }
             Text(mode.onYouTube
-                 ? "Play the \(mode.label) patterns from the TV Calibrator playlist on the Slidebean channel, in the TV’s YouTube app or cast from your phone, at the highest quality."
-                 : "Copy the \(mode.packFolder) folder to a USB stick and play the files with the TV’s media player.")
+                 ? "Spiel die \(mode.label)-Testbilder aus der TV-Calibrator-Playlist auf dem Slidebean-Kanal ab, in der YouTube-App des TVs oder vom iPhone gestreamt, in der höchsten Qualität."
+                 : "Kopier den Ordner \(mode.packFolder) auf einen USB-Stick und spiel die Dateien mit dem Mediaplayer des TVs ab.")
                 .font(.captionBrand)
                 .secondaryText()
                 .fixedSize(horizontal: false, vertical: true)
@@ -464,7 +464,7 @@ struct PatternSourceCard: View {
 
 // MARK: - Measuring a quick-check video (Before, Check, After)
 
-/// Ready to measure: the headline, the video to play and how. Pins "Measure (about two minutes)".
+/// Ready to measure: the headline, the video to play and how. Pins "Messen (etwa zwei Minuten)".
 private struct GuidedQuickReady: View {
     let title: String
     let file: String
@@ -476,14 +476,14 @@ private struct GuidedQuickReady: View {
             Text(title)
                 .stepTitleStyle()
             PlayFileCard(file: file, mode: mode, fromStart: true)
-            OrderStrip(steps: ["Tap Measure", "Start the video on the TV"])
-            Text(mode.onYouTube ? "Keep the phone still. Ads are fine: the app waits for the pattern."
-                                : "Keep the phone still.")
+            OrderStrip(steps: ["Tippe auf Messen", "Starte das Video auf dem TV"])
+            Text(mode.onYouTube ? "Halte das iPhone ruhig. Werbung ist kein Problem: Die App wartet auf das Testbild."
+                                : "Halte das iPhone ruhig.")
                 .font(.captionBrand)
                 .secondaryText()
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .pinnedAction("Measure (about two minutes)", action: measure)
+        .pinnedAction("Messen (etwa zwei Minuten)", action: measure)
     }
 }
 
@@ -497,7 +497,7 @@ private struct GuidedWrongVideo: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Is the \(mode.label) video playing?")
+            Text("Läuft das \(mode.label)-Video?")
                 .stepTitleStyle()
             Card(spacing: 12) {
                 HStack(spacing: 12) {
@@ -512,13 +512,13 @@ private struct GuidedWrongVideo: View {
                         .padding(.vertical, 5)
                         .background(RoundedRectangle(cornerRadius: 8).fill(Theme.limit.opacity(0.13)))
                     Spacer(minLength: 0)
-                    Text("Nothing was saved")
+                    Text("Es wurde nichts gespeichert")
                         .font(.small)
                         .secondaryText()
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(mode.label) expected. Nothing was saved.")
-                Text("Replay the \(mode.label) video from the start, then measure again.")
+                .accessibilityLabel("\(mode.label) erwartet. Es wurde nichts gespeichert.")
+                Text("Spiel das \(mode.label)-Video von vorn ab und miss dann noch einmal.")
                     .font(.bodyStrong)
                     .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
@@ -529,7 +529,7 @@ private struct GuidedWrongVideo: View {
             }
             PlayFileCard(file: file, mode: mode, fromStart: true)
         }
-        .pinnedAction("I’ll replay the \(mode.label) video", action: replay)
+        .pinnedAction("Ich spiele das \(mode.label)-Video neu ab", action: replay)
     }
 }
 
@@ -564,7 +564,7 @@ struct QuickStep: View {
             } else if let r = result, !remeasure {
                 results(now: r.now, before: r.before)
             } else {
-                GuidedQuickReady(title: which == .before ? "Measure your starting point" : "One final check",
+                GuidedQuickReady(title: which == .before ? "Ausgangszustand messen" : "Eine letzte Prüfung",
                                  file: guided.quickFile, mode: guided.mode) {
                     measure()
                 }
@@ -589,10 +589,10 @@ struct QuickStep: View {
 
     func results(now: Measurements, before: Measurements?) -> some View {
         let report = Analysis.analyse(now, hdr: guided.hdr)
-        let limits = guided.progress.limits.filter { Patterns.colourIDs.contains($0) }.map { $0.capitalized }
+        let limits = guided.progress.limits.filter { Patterns.colourIDs.contains($0) }.map { colourName($0) }
         return VStack(alignment: .leading, spacing: 12) {
             if which == .before {
-                Text("Your starting point")
+                Text("Dein Ausgangszustand")
                     .stepTitleStyle()
                 if !guided.tv.isDemo, let note = GamutCheck.note(report, mode: guided.mode, brand: guided.tv.brand) {
                     TipRow(tone: .limit, text: note)
@@ -609,14 +609,14 @@ struct QuickStep: View {
                 }
                 if !limits.isEmpty {
                     TipRow(tone: .limit,
-                           text: "\(limits.joined(separator: ", ")): as close as this TV gets (its controls were at their limit).")
+                           text: "\(limits.joined(separator: ", ")): näher geht es bei diesem TV nicht (die Regler waren am Anschlag).")
                 }
             }
-            Button("Measure again") { remeasure = true }
+            Button("Erneut messen") { remeasure = true }
                 .buttonStyle(LinkButtonStyle())
                 .frame(maxWidth: .infinity)
         }
-        .pinnedAction(which == .before ? "Next: fix the white balance" : "Start a new session") {
+        .pinnedAction(which == .before ? "Weiter: Weißabgleich korrigieren" : "Neue Sitzung starten") {
             if which == .before {
                 guided.go(.bright, markDone: .before)
             } else {
@@ -633,7 +633,7 @@ struct NewsletterCard: View {
     @AppStorage("untangled.opened") private var opened = false
 
     var body: some View {
-        if !opened, let url = links.links.newsletterURL {
+        if false, !opened, let url = links.links.newsletterURL {   // Newsletter-Hinweis in dieser Version ausgeblendet
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
                     Image(systemName: "envelope.fill")
@@ -688,7 +688,7 @@ struct CheckStep: View {
 
     var fineTuneTitle: String {
         guided.tv.multipoint != .none && !guided.finderReady && !guided.finderSkipped
-            ? "Find my TV’s points" : "Fine-tune a grey (optional)"
+            ? "Punkte meines TVs finden" : "Ein Grau fein abstimmen (optional)"
     }
 
     var body: some View {
@@ -702,7 +702,7 @@ struct CheckStep: View {
             } else if let rep = guided.checkReport {
                 summary(rep)
             } else {
-                GuidedQuickReady(title: "Check the greys", file: guided.quickFile, mode: guided.mode) {
+                GuidedQuickReady(title: "Grautöne prüfen", file: guided.quickFile, mode: guided.mode) {
                     measure()
                 }
                 HStack {
@@ -711,7 +711,7 @@ struct CheckStep: View {
                             .buttonStyle(LinkButtonStyle(font: .captionBrand))
                     }
                     Spacer(minLength: 8)
-                    Button("Next: colours") { guided.go(.colours, markDone: .check) }
+                    Button("Weiter: Farben") { guided.go(.colours, markDone: .check) }
                         .buttonStyle(LinkButtonStyle(font: .captionBrand))
                 }
             }
@@ -732,24 +732,24 @@ struct CheckStep: View {
 
     /// The headline from the average grey dE.
     static func verdict(_ average: Double) -> String {
-        guard average.isFinite else { return "Here are your greys" }
-        if average < 1 { return "On target" }
-        if average < 2 { return "A very good result" }
-        if average < 3 { return "A good result" }
-        return "Some greys need another pass"
+        guard average.isFinite else { return "Das sind deine Grautöne" }
+        if average < 1 { return "Im Ziel" }
+        if average < 2 { return "Ein sehr gutes Ergebnis" }
+        if average < 3 { return "Ein gutes Ergebnis" }
+        return "Einige Grautöne brauchen noch einen Durchgang"
     }
 
     static func tip(off: [GreyResult], of count: Int) -> String {
-        if off.isEmpty { return "Every grey is on target." }
+        if off.isEmpty { return "Alle Grautöne sind im Ziel." }
         var ends: [String] = []
-        if off.contains(where: { $0.level <= 0.4 }) { ends.append("dark end") }
-        if off.contains(where: { $0.level > 0.4 && $0.level < 0.55 }) { ends.append("middle greys") }
-        if off.contains(where: { $0.level >= 0.55 }) { ends.append("bright end") }
-        let which = ends.joined(separator: " and the ")
+        if off.contains(where: { $0.level <= 0.4 }) { ends.append("das dunkle Ende") }
+        if off.contains(where: { $0.level > 0.4 && $0.level < 0.55 }) { ends.append("die mittleren Grautöne") }
+        if off.contains(where: { $0.level >= 0.55 }) { ends.append("das helle Ende") }
+        let which = ends.joined(separator: " und ")
         if off.count * 2 <= count {
-            return "Most greys are on target. The \(which) could be a little closer."
+            return "Die meisten Grautöne sind im Ziel. \(which.prefix(1).uppercased() + which.dropFirst()) könnte noch etwas näher liegen."
         }
-        return "The \(which) could be closer: redo it below, or fine-tune."
+        return "\(which.prefix(1).uppercased() + which.dropFirst()) könnte näher liegen: unten wiederholen oder fein abstimmen."
     }
 
     func summary(_ rep: Report) -> some View {
@@ -773,9 +773,9 @@ struct CheckStep: View {
             Card(spacing: 0) {
                 Grid(alignment: .leading, horizontalSpacing: 6, verticalSpacing: 0) {
                     GridRow {
-                        heading("Grey")
-                        heading("Red")
-                        heading("Blue")
+                        heading("Grau")
+                        heading("Rot")
+                        heading("Blau")
                         heading("dE")
                         heading("")
                     }
@@ -798,7 +798,7 @@ struct CheckStep: View {
                 .foregroundStyle(.white)
             }
             HStack {
-                Button("Measure again") { measure() }
+                Button("Erneut messen") { measure() }
                     .buttonStyle(LinkButtonStyle(font: .captionBrand))
                 Spacer(minLength: 8)
                 if canFineTune {
@@ -808,7 +808,7 @@ struct CheckStep: View {
             }
             ScoreInfo(margin: guided.tv.isDemo ? nil : guided.tv.panel)
         }
-        .pinnedAction("Continue to colours") { guided.go(.colours, markDone: .check) }
+        .pinnedAction("Weiter zu den Farben") { guided.go(.colours, markDone: .check) }
     }
 
     func heading(_ text: String) -> some View {
@@ -823,10 +823,10 @@ struct CheckStep: View {
             Text("✓")
                 .font(.tiny)
                 .foregroundStyle(Theme.tealBright)
-                .accessibilityLabel("On target")
+                .accessibilityLabel("Im Ziel")
         } else {
             let target: GuideStep = g.level >= 0.55 ? .bright : g.level <= 0.4 ? .dark : .fine
-            Button(target == .bright ? "Redo bright end" : target == .dark ? "Redo dark end" : "Fine-tune") {
+            Button(target == .bright ? "Helles Ende wiederholen" : target == .dark ? "Dunkles Ende wiederholen" : "Feinabstimmung") {
                 guided.go(target)
             }
             .buttonStyle(LinkButtonStyle(font: .tiny))
@@ -842,6 +842,6 @@ private func typographicMinus(_ s: String) -> String {
 /// "50% GREY" -> "50%", "PQ 50% GREY (92 nits)" -> "50% (92 nits)".
 func shortName(_ name: String) -> String {
     var s = name.replacingOccurrences(of: "PQ ", with: "").replacingOccurrences(of: " GREY", with: "")
-    s = s.replacingOccurrences(of: "100% WHITE", with: "100%").replacingOccurrences(of: "100 nit WHITE", with: "100 nits")
+    s = s.replacingOccurrences(of: "100% WHITE", with: "100%").replacingOccurrences(of: "100 nit WHITE", with: "100 Nits")
     return s
 }

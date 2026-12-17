@@ -417,6 +417,9 @@ enum ApertureLock {
     /// Call with the device locked.
     static func choose(device: AVCaptureDevice, wanted: Double?) -> Double? {
         guard let wanted else { return nil }
+        #if NO_IOS27_SDK
+        return nil      // mit einem älteren SDK gebaut: Blende wird nicht gesperrt
+        #else
         if #available(iOS 27.0, *) {
             let f = device.activeFormat
             let lo = Double(f.minLensAperture), hi = Double(f.maxLensAperture)
@@ -424,16 +427,21 @@ enum ApertureLock {
             return clamp(wanted, lo, hi)
         }
         return nil
+        #endif
     }
 
     static func setExposure(device: AVCaptureDevice, aperture: Double, duration: CMTime, iso: Float,
                             done: @escaping (CMTime) -> Void) {
+        #if NO_IOS27_SDK
+        device.setExposureModeCustom(duration: duration, iso: iso, completionHandler: done)
+        #else
         if #available(iOS 27.0, *) {
             device.setExposureModeCustom(lensAperture: Float(aperture), duration: duration, iso: iso,
                                          completionHandler: done)
         } else {
             device.setExposureModeCustom(duration: duration, iso: iso, completionHandler: done)
         }
+        #endif
     }
 }
 

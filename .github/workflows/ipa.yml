@@ -28,6 +28,12 @@ jobs:
           sudo xcode-select -s "$XCODE/Contents/Developer"
           xcodebuild -version
           xcodebuild -showsdks | grep -i iphoneos || true
+          SDKV=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "iOS-SDK: $SDKV"
+          if [ "${SDKV%%.*}" -lt 27 ]; then
+            echo "::notice title=SDK::iOS-SDK $SDKV (< 27): Blendensperre (iPhone 18 Pro) wird ohne gebaut."
+            echo "EXTRA_FLAGS=NO_IOS27_SDK" >> "$GITHUB_ENV"
+          fi
           {
             echo "### Xcode"
             echo '```'
@@ -52,6 +58,7 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CODE_SIGN_ENTITLEMENTS="" \
             DEVELOPMENT_TEAM="" \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS="\$(inherited) ${EXTRA_FLAGS:-}" \
             build > build.log 2>&1
           status=$?
           grep -E "BUILD (SUCCEEDED|FAILED)" build.log

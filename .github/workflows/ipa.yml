@@ -1,0 +1,81 @@
+name: IPA bauen (unsigniert)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ipa
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Neuestes Xcode wählen
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          XCODE=$(ls -d /Applications/Xcode*.app | grep -v -i beta | sort -V | tail -1)
+          [ -z "$XCODE" ] && XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          echo "Nehme $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || true
+
+      - name: App bauen (ohne Signatur)
+        run: |
+          set +e
+          xcodebuild \
+            -project "TV Calibrator.xcodeproj" \
+            -scheme "TV Calibrator" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
+            build > build.log 2>&1
+          status=$?
+          grep -E "BUILD (SUCCEEDED|FAILED)" build.log
+          exit $status
+
+      - name: Fehler anzeigen
+        if: failure()
+        run: |
+          grep -n -E "error:" build.log | sort -u | head -80 || true
+          echo "----- Ende des Logs -----"
+          tail -60 build.log
+
+      - name: IPA packen
+        run: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1)
+          echo "App: $APP"
+          rm -rf Payload && mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry TV-Kalibrierung.ipa Payload
+          ls -la TV-Kalibrierung.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TV-Kalibrierung-ipa
+          path: TV-Kalibrierung.ipa
+
+      - name: Release "neueste" aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete neueste --yes --cleanup-tag 2>/dev/null || true
+          gh release create neueste TV-Kalibrierung.ipa \
+            --title "Neuester Build (${GITHUB_SHA::7})" \
+            --notes "Unsignierte IPA, automatisch gebaut aus ${GITHUB_SHA::7}. Vor der Installation selbst signieren." \
+            --latest

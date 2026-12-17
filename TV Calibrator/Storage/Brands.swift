@@ -1,8 +1,8 @@
 import CalibrationKit
 import Foundation
 
-/// Menu names and setup advice per TV brand. Menu names vary a little between models and years, so
-/// the app always says "usually".
+/// Menünamen und Einstellhinweise pro Marke (deutsche Menüs). Die Namen schwanken etwas zwischen Modellen
+/// und Jahrgängen.
 enum Brand: String, Codable, CaseIterable, Identifiable {
     case lg, samsung, sony, tcl, hisense, panasonic, philips, vizio, toshiba, sharp, roku, other
 
@@ -21,7 +21,7 @@ enum Brand: String, Codable, CaseIterable, Identifiable {
         case .toshiba: return "Toshiba"
         case .sharp: return "Sharp"
         case .roku: return "Roku TV"
-        case .other: return "Other"
+        case .other: return "Andere"
         }
     }
 
@@ -37,35 +37,35 @@ enum Brand: String, Codable, CaseIterable, Identifiable {
 
     var whiteBalancePath: String {
         switch self {
-        case .lg: return "Picture › Advanced Settings › Colour › White Balance (set it to 2 Point)"
-        case .samsung: return "Picture › Expert Settings › White Balance (2 Point)"
-        case .sony: return "Picture › Advanced settings › Colour › White balance"
-        case .tcl: return "Picture › Advanced (or Expert) settings › White balance"
-        case .hisense: return "Picture › Picture Mode Settings › White Balance"
-        case .panasonic: return "Picture › Advanced Settings › White Balance (2p)"
-        case .philips: return "Picture › Advanced › Colour › Colour temperature › Custom"
+        case .lg: return "Bild › Erweiterte Einstellungen › Farbe › Weißabgleich (auf 2 Punkte stellen)"
+        case .samsung: return "Bild › Experteneinstellungen › Weißabgleich › 2 Punkte"
+        case .sony: return "Bild › Erweiterte Einstellungen › Farbe › Weißabgleich"
+        case .tcl: return "Bild › Erweiterte (oder Experten-)Einstellungen › Weißabgleich"
+        case .hisense: return "Bild › Bildmodus-Einstellungen › Weißabgleich"
+        case .panasonic: return "Bild › Erweiterte Einstellungen › Weißabgleich (2 Punkte)"
+        case .philips: return "Bild › Erweitert › Farbe › Farbtemperatur › Benutzerdefiniert"
         case .vizio: return "Picture › Picture Mode Edit › Color Calibration › Color Temperature"
-        case .toshiba: return "Picture › Advanced settings › White balance"
-        case .sharp: return "Picture › Expert settings › White balance"
-        case .roku: return "★ button › Advanced picture settings › Expert settings › White balance"
-        case .other: return "the White Balance menu (often under Picture › Advanced or Expert settings)"
+        case .toshiba: return "Bild › Erweiterte Einstellungen › Weißabgleich"
+        case .sharp: return "Bild › Experteneinstellungen › Weißabgleich"
+        case .roku: return "★-Taste › Erweiterte Bildeinstellungen › Experteneinstellungen › Weißabgleich"
+        case .other: return "das Menü Weißabgleich (oft unter Bild › Erweitert oder Experteneinstellungen)"
         }
     }
 
     var colourMenuPath: String {
         switch self {
-        case .lg: return "Picture › Advanced Settings › Colour › Colour Management System"
-        case .samsung: return "Picture › Expert Settings › Color Space Settings › Custom"
-        case .sony: return "Picture › Advanced settings › Colour › Advanced colour adjustment"
-        case .tcl: return "Picture › Advanced settings › Colour tuner"
-        case .hisense: return "Picture › Picture Mode Settings › Color Tuner"
-        case .panasonic: return "Picture › Advanced Settings › Colour Management"
-        case .philips: return "Picture › Advanced › Colour › Colour control"
+        case .lg: return "Bild › Erweiterte Einstellungen › Farbe › Farbmanagement"
+        case .samsung: return "Bild › Experteneinstellungen › Farbraumeinstellungen › Benutzerdef."
+        case .sony: return "Bild › Erweiterte Einstellungen › Farbe › Erweiterte Farbeinstellung"
+        case .tcl: return "Bild › Erweiterte Einstellungen › Farbtuner"
+        case .hisense: return "Bild › Bildmodus-Einstellungen › Farbtuner"
+        case .panasonic: return "Bild › Erweiterte Einstellungen › Farbmanagement"
+        case .philips: return "Bild › Erweitert › Farbe › Farbsteuerung"
         case .vizio: return "Picture › Picture Mode Edit › Color Calibration › Color Tuner"
-        case .toshiba: return "Picture › Advanced settings › Colour tuner"
-        case .sharp: return "Picture › Expert settings › Colour tuner"
-        case .roku: return "★ button › Advanced picture settings › Expert settings › Color tuning"
-        case .other: return "the colour management menu (often called Colour Tuner, CMS or Colour Space)"
+        case .toshiba: return "Bild › Erweiterte Einstellungen › Farbtuner"
+        case .sharp: return "Bild › Experteneinstellungen › Farbtuner"
+        case .roku: return "★-Taste › Erweiterte Bildeinstellungen › Experteneinstellungen › Farbabstimmung"
+        case .other: return "das Farbmanagement-Menü (oft Farbtuner, CMS oder Farbraum genannt)"
         }
     }
 
@@ -84,18 +84,18 @@ enum Brand: String, Codable, CaseIterable, Identifiable {
     /// The calibrated picture mode, per format.
     func pictureMode(_ mode: SignalMode) -> String {
         switch (self, mode) {
-        case (.samsung, .dv): return "Samsung TVs don't support Dolby Vision: calibrate HDR10 or HDR10+ instead"
-        case (.lg, .dv): return "Dolby Vision Filmmaker Mode (or Cinema Home)"
-        case (.sony, .sdr), (.sony, .hdr10), (.sony, .hdr10p): return "Professional (or Custom)"
+        case (.samsung, .dv): return "Samsung-TVs unterstützen kein Dolby Vision: kalibriere stattdessen HDR10 oder HDR10+"
+        case (.lg, .dv): return "Dolby Vision Filmmaker-Modus (oder Kino Home)"
+        case (.sony, .sdr), (.sony, .hdr10), (.sony, .hdr10p): return "Professionell (oder Benutzerdefiniert)"
         case (.vizio, .dv): return "Dolby Vision Dark"
         case (.vizio, _): return "Calibrated Dark"
-        case (.roku, _): return mode == .dv ? "Dolby Vision Dark" : "Movie"
-        case (.panasonic, .dv): return "Dolby Vision Dark (or Dolby Vision Cinema)"
-        case (.hisense, .sdr): return "Filmmaker Mode (or Theater Night)"
-        case (.sharp, .sdr): return "Movie (or Filmmaker Mode)"
-        case (_, .dv): return "Dolby Vision Dark (or Dolby Vision Cinema)"
-        case (_, .sdr): return "Filmmaker Mode (or Movie / Cinema)"
-        case (_, .hdr10), (_, .hdr10p): return "Filmmaker Mode (or Movie / Cinema)"
+        case (.roku, _): return mode == .dv ? "Dolby Vision Dark" : "Film"
+        case (.panasonic, .dv): return "Dolby Vision Dunkel (oder Dolby Vision Kino)"
+        case (.hisense, .sdr): return "Filmmaker-Modus (oder Kino Nacht)"
+        case (.sharp, .sdr): return "Film (oder Filmmaker-Modus)"
+        case (_, .dv): return "Dolby Vision Dunkel (oder Dolby Vision Kino)"
+        case (_, .sdr): return "Filmmaker-Modus (oder Film / Kino)"
+        case (_, .hdr10), (_, .hdr10p): return "Filmmaker-Modus (oder Film / Kino)"
         }
     }
 
@@ -104,49 +104,54 @@ enum Brand: String, Codable, CaseIterable, Identifiable {
         var items: [String] = []
         switch self {
         case .lg:
-            items = ["Energy Saving and AI Brightness: Off"]
-            if mode == .sdr { items.append("Gamma: BT.1886, Colour Temperature: Warm 50") }
-            if mode.isHDR { items.append("Dynamic Tone Mapping: Off") }
+            items = ["Energiesparen und KI-Helligkeit: Aus"]
+            if mode == .sdr { items.append("Gamma: BT.1886, Farbtemperatur: Warm 50") }
+            if mode.isHDR { items.append("Dynamisches Tone Mapping: Aus") }
         case .samsung:
-            items = ["Energy saving, Adaptive Brightness and Contrast Enhancer: Off"]
-            if mode == .sdr { items.append("Colour Tone: Warm2, Gamma: BT.1886") }
-            if mode.isHDR { items.append("HDR Tone Mapping: Static, ST.2084: 0") }
-            items.append("Readings jumping around? Turn off Brightness Optimisation and set Local Dimming to Low")
+            items = ["Kontrastverbesserung: Aus (Bild › Experteneinstellungen)",
+                     "Energiesparmodus und Helligkeitsoptimierung: Aus (Allgemein › Energie und Energiesparen)"]
+            if mode == .sdr {
+                items.append("Farbton: Warm2")
+                items.append("Gamma: BT.1886, BT.1886-Regler: 0, Schattendurchzeichnung: 0")
+                items.append("Farbraumeinstellungen: Auto")
+            }
+            if mode.isHDR { items.append("HDR-Dynamikkompression: Statisch, ST.2084: 0") }
+            items.append("Messwerte springen? Helligkeitsoptimierung aus und, falls vorhanden, Local Dimming auf Niedrig")
         case .sony:
-            items = ["Light sensor, Live colour and Advanced contrast enhancer: Off"]
-            if mode == .sdr { items.append("Colour temperature: Expert 1") }
-            if mode.isHDR { items.append("HDR tone mapping: Off") }
+            items = ["Lichtsensor, Live Colour und Erweiterte Kontrastverbesserung: Aus"]
+            if mode == .sdr { items.append("Farbtemperatur: Experte 1") }
+            if mode.isHDR { items.append("HDR-Tone-Mapping: Aus") }
         case .tcl, .hisense, .toshiba, .sharp:
-            items = ["Dynamic contrast, Eco / energy saving and the light sensor: Off"]
-            if mode == .sdr { items.append("Colour temperature: Warm (or Low)") }
-            if mode.isHDR { items.append("Any dynamic tone mapping: Off") }
-            if self == .hisense || self == .tcl { items.append("Local dimming: Low or Medium") }
+            items = ["Dynamischer Kontrast, Eco / Energiesparen und Lichtsensor: Aus"]
+            if mode == .sdr { items.append("Farbtemperatur: Warm (oder Niedrig)") }
+            if mode.isHDR { items.append("Jedes dynamische Tone Mapping: Aus") }
+            if self == .hisense || self == .tcl { items.append("Local Dimming: Niedrig oder Mittel") }
         case .panasonic:
-            items = ["Ambient sensor and Dynamic Contrast: Off"]
-            if mode == .sdr { items.append("Colour Temperature: Warm2") }
-            if mode.isHDR { items.append("HDR Brightness Enhancer / Dynamic HDR Effect: Off") }
+            items = ["Umgebungssensor und Dynamischer Kontrast: Aus"]
+            if mode == .sdr { items.append("Farbtemperatur: Warm2") }
+            if mode.isHDR { items.append("HDR-Helligkeitsverbesserung / Dynamischer HDR-Effekt: Aus") }
         case .philips:
-            items = ["Ambilight, the light sensor and Dynamic contrast: Off"]
-            if mode == .sdr { items.append("Colour temperature: Warm") }
-            if mode.isHDR { items.append("HDR Plus / tone mapping: Off or Standard") }
+            items = ["Ambilight, Lichtsensor und Dynamischer Kontrast: Aus"]
+            if mode == .sdr { items.append("Farbtemperatur: Warm") }
+            if mode.isHDR { items.append("HDR Plus / Tone Mapping: Aus oder Standard") }
         case .vizio:
-            items = ["Auto Brightness Control: Off, Contrast Control: Off"]
-            if mode == .sdr { items.append("Color Temperature: Normal (Vizio's is the film standard)") }
+            items = ["Auto Brightness Control: Aus, Contrast Control: Aus"]
+            if mode == .sdr { items.append("Color Temperature: Normal (bei Vizio ist das der Filmstandard)") }
         case .roku:
-            items = ["Dynamic contrast and Action smoothing: Off"]
-            if mode == .sdr { items.append("Color temperature: Warm") }
+            items = ["Dynamischer Kontrast und Bewegungsglättung: Aus"]
+            if mode == .sdr { items.append("Farbtemperatur: Warm") }
         case .other:
-            items = ["Energy saving, light sensors and contrast boosters: Off"]
-            if mode == .sdr { items.append("Colour temperature: Warm") }
-            if mode.isHDR { items.append("Dynamic tone mapping: Off") }
+            items = ["Energiesparen, Lichtsensoren und Kontrastverstärker: Aus"]
+            if mode == .sdr { items.append("Farbtemperatur: Warm") }
+            if mode.isHDR { items.append("Dynamisches Tone Mapping: Aus") }
         }
-        if mode == .hdr10p { items.append("HDR10+ mode: the plain setting, not Adaptive / Dynamic") }
+        if mode == .hdr10p { items.append("HDR10+-Modus: die normale Einstellung, nicht Adaptiv / Dynamisch") }
         return items
     }
 
     /// Everything to set before measuring, as one list (picture mode first).
     func setup(_ mode: SignalMode) -> [String] {
-        ["Picture mode: \(pictureMode(mode))"] + extras(mode)
+        ["Bildmodus: \(pictureMode(mode))"] + extras(mode)
     }
 }
 
@@ -156,9 +161,9 @@ enum Multipoint: Int, Codable, CaseIterable, Identifiable {
     var id: Int { rawValue }
     var label: String {
         switch self {
-        case .twenty: return "20 points (5%, 10% … 100%)"
-        case .ten: return "10 points (10%, 20% … 100%)"
-        case .none: return "None (2-point only)"
+        case .twenty: return "20 Punkte (5 %, 10 % … 100 %)"
+        case .ten: return "10 Punkte (10 %, 20 % … 100 %)"
+        case .none: return "Keiner (nur 2 Punkte)"
         }
     }
 }
@@ -166,9 +171,9 @@ enum Multipoint: Int, Codable, CaseIterable, Identifiable {
 extension ColourMenu {
     var label: String {
         switch self {
-        case .rgbSliders: return "Red / Green / Blue sliders"
-        case .hsl: return "Hue / Saturation / Luminance"
-        case .off: return "None"
+        case .rgbSliders: return "Regler für Rot / Grün / Blau"
+        case .hsl: return "Farbton / Sättigung / Helligkeit"
+        case .off: return "Keins"
         }
     }
 }
@@ -188,24 +193,24 @@ enum PanelType: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .woled: return "OLED"
         case .qdoled: return "QD-OLED"
-        case .qdlcd: return "Quantum dot LED or mini-LED"
+        case .qdlcd: return "Quantum-Dot-LED oder Mini-LED"
         case .lcd: return "LED (LCD)"
-        case .rgbled: return "Micro RGB or RGB mini-LED"
+        case .rgbled: return "Micro-RGB oder RGB-Mini-LED"
         case .plasma: return "Plasma"
-        case .unknown: return "Not sure"
+        case .unknown: return "Weiß nicht"
         }
     }
 
     /// Examples, to help pick.
     var detail: String? {
         switch self {
-        case .woled: return "LG OLED, Panasonic, Philips, most Sony OLEDs"
-        case .qdoled: return "Samsung S90 and S95, Sony A95"
-        case .qdlcd: return "QLED, Neo QLED, QNED, Bravia 7 and 9, TCL and Hisense mini-LED"
-        case .lcd: return "Other LED TVs and most monitors"
-        case .rgbled: return "Hisense, Samsung and Sony RGB backlights"
+        case .woled: return "LG OLED, Panasonic, Philips, die meisten Sony-OLEDs"
+        case .qdoled: return "Samsung S90 und S95, Sony A95"
+        case .qdlcd: return "QLED, Neo QLED, QNED, Bravia 7 und 9, TCL- und Hisense-Mini-LED"
+        case .lcd: return "Andere LED-TVs (z. B. Samsung Crystal UHD) und die meisten Monitore"
+        case .rgbled: return "RGB-Hintergrundbeleuchtung von Hisense, Samsung und Sony"
         case .plasma: return "Panasonic, Pioneer, Samsung, LG plasma"
-        case .unknown: return "Readings will be approximate"
+        case .unknown: return "Die Messwerte sind dann nur ungefähr"
         }
     }
 
@@ -224,11 +229,11 @@ enum GamutCheck {
         let over = primaries.filter { $0.sat > 10 || $0.lum > 40 }.count
         let under = primaries.filter { $0.sat < -12 }.count
         guard over >= 2 || under >= 2 else { return nil }
-        let how = over >= 2 ? "stronger" : "weaker"
-        return "Your TV is showing \(how) colours than \(mode.label) uses. That's usually a setting, not something "
-            + "the colour sliders can fix. Check that the picture mode is Filmmaker or Cinema and \(brand.gamutSetting). "
-            + "Playing from an Apple TV or another box? Set it to match the video's dynamic range (Apple TV: Settings › "
-            + "Video and Audio › Match Content › Match Dynamic Range), so the TV gets the video as it is."
+        let how = over >= 2 ? "kräftigere" : "blassere"
+        return "Dein TV zeigt \(how) Farben, als \(mode.label) vorsieht. Das liegt meist an einer Einstellung, nicht an etwas, "
+            + "das die Farbregler beheben können. Prüfe, ob der Bildmodus Filmmaker oder Kino ist und \(brand.gamutSetting). "
+            + "Spielst du von einem Apple TV oder einer anderen Box ab? Stell sie so ein, dass sie den Dynamikumfang des Videos übernimmt "
+            + "(Apple TV: Einstellungen › Video und Audio › Inhalt anpassen › Dynamikbereich anpassen), damit der TV das Video unverändert bekommt."
     }
 }
 
@@ -236,10 +241,10 @@ extension Brand {
     /// Where the TV's colour gamut setting is, and what it should be.
     var gamutSetting: String {
         switch self {
-        case .lg: return "Picture › Advanced Settings › Colour › Colour Gamut is Auto Detect"
-        case .samsung: return "Picture › Expert Settings › Color Space is Auto"
-        case .sony: return "Live Colour is Off"
-        default: return "the Colour Gamut (or Colour Space) setting is Auto"
+        case .lg: return "Bild › Erweiterte Einstellungen › Farbe › Farbskala auf Automatisch steht"
+        case .samsung: return "Bild › Experteneinstellungen › Farbraumeinstellungen auf Auto steht"
+        case .sony: return "Live Colour aus ist"
+        default: return "die Einstellung Farbskala (oder Farbraum) auf Auto steht"
         }
     }
 }
@@ -249,10 +254,10 @@ extension Brand {
     /// most others say Hue, Saturation and Luminance.
     var cmsNames: (hue: String, saturation: String, brightness: String) {
         switch self {
-        case .lg: return ("Tint", "Saturation", "Luminance")
-        case .sony: return ("Hue", "Saturation", "Lightness")
+        case .lg: return ("Farbton", "Sättigung", "Helligkeit")
+        case .sony: return ("Farbton", "Sättigung", "Helligkeit")
         case .vizio: return ("Hue", "Saturation", "Brightness")
-        default: return ("Hue", "Saturation", "Luminance")
+        default: return ("Farbton", "Sättigung", "Helligkeit")
         }
     }
 

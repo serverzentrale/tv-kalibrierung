@@ -441,3 +441,17 @@ struct PinnedActionHost: ViewModifier {
             }
     }
 }
+
+/// Deutscher Name einer Testfarbe ("RED" → "Rot").
+func colourName(_ id: String) -> String {
+    switch id.uppercased() {
+    case "RED": return "Rot"
+    case "GREEN": return "Grün"
+    case "BLUE": return "Blau"
+    case "CYAN": return "Cyan"
+    case "MAGENTA": return "Magenta"
+    case "YELLOW": return "Gelb"
+    case "WHITE": return "Weiß"
+    default: return id.capitalized
+    }
+}

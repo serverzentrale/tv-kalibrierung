@@ -13,23 +13,23 @@ struct AverageLine: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             if reading.jitter >= 0.004 {
-                Text("This TV's readings wobble about ±\(fmt(reading.jitter * 100))%, so the bars show an average.")
+                Text("Die Messwerte dieses TVs schwanken um etwa ±\(fmt(reading.jitter * 100)) %, deshalb zeigen die Balken einen Mittelwert.")
                     .font(.small)
                     .secondaryText()
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack(alignment: .center, spacing: 8) {
-                Text("Average of \(reading.averaged) reading\(reading.averaged == 1 ? "" : "s")"
-                     + (reading.averaged < reading.need ? " (needs \(reading.need) to call it steady)" : "")
-                     + " · latest \(fmt(reading.latestY, reading.latestY < 10 ? 2 : 1)) cd/m²")
+                Text("Mittelwert aus \(reading.averaged) Messung\(reading.averaged == 1 ? "" : "en")"
+                     + (reading.averaged < reading.need ? " (für einen stabilen Wert braucht es \(reading.need))" : "")
+                     + " · zuletzt \(fmt(reading.latestY, reading.latestY < 10 ? 2 : 1)) cd/m²")
                     .font(.small)
                     .monospacedDigit()
                     .secondaryText()
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
-                Button("Restart", action: restart)
+                Button("Neu starten", action: restart)
                     .buttonStyle(LinkButtonStyle(font: .captionStrong))
-                    .accessibilityHint("Use after changing a setting, to see its effect sooner")
+                    .accessibilityHint("Nach dem Ändern einer Einstellung tippen, um die Wirkung schneller zu sehen")
             }
         }
     }
@@ -102,7 +102,7 @@ fileprivate struct ChannelBalanceRow: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
-        .accessibilityValue(ok ? "On target" : bigSigned(value.map { $0 * 100 }, suffix: " percent"))
+        .accessibilityValue(ok ? "Im Ziel" : bigSigned(value.map { $0 * 100 }, suffix: " Prozent"))
         .onChange(of: value) { _, v in Chime.shared.observe(chime, ok: v.map { abs($0) <= tolerance } ?? false) }
     }
 }
@@ -157,9 +157,9 @@ fileprivate struct CentredTrack: View {
 fileprivate struct BalanceScale: View {
     var body: some View {
         HStack(spacing: 0) {
-            Text("Too little").secondaryText().frame(maxWidth: .infinity, alignment: .leading)
-            Text("On target").foregroundStyle(Theme.green)
-            Text("Too much").secondaryText().frame(maxWidth: .infinity, alignment: .trailing)
+            Text("Zu wenig").secondaryText().frame(maxWidth: .infinity, alignment: .leading)
+            Text("Im Ziel").foregroundStyle(Theme.green)
+            Text("Zu viel").secondaryText().frame(maxWidth: .infinity, alignment: .trailing)
         }
         .font(.tiny)
         .accessibilityHidden(true)
@@ -210,7 +210,7 @@ fileprivate struct ColourControlRow: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
-        .accessibilityValue(ok ? "On target" : (caption ?? bigSigned(value)))
+        .accessibilityValue(ok ? "Im Ziel" : (caption ?? bigSigned(value)))
         .onChange(of: value) { _, v in Chime.shared.observe(chime, ok: v.map { abs($0) <= tolerance } ?? false) }
     }
 }
@@ -219,10 +219,10 @@ fileprivate struct ColourControlRow: View {
 fileprivate struct DemoNote: View {
     var body: some View {
         Card(hero: true) {
-            Text("Demo · simulated readings")
+            Text("Demo · simulierte Messwerte")
                 .font(.captionStrong)
                 .foregroundStyle(Theme.accent)
-            Text("Try the remote buttons below.")
+            Text("Probier die Fernbedienungstasten unten aus.")
                 .font(.small)
                 .secondaryText()
         }
@@ -234,7 +234,7 @@ fileprivate struct WaitingForReading: View {
     var body: some View {
         HStack(spacing: 10) {
             ProgressView().tint(Theme.tealBright)
-            Text("Start the video on the TV: readings appear as soon as the camera sees it.")
+            Text("Starte das Video auf dem TV: Messwerte erscheinen, sobald die Kamera es sieht.")
                 .font(.captionBrand)
                 .secondaryText()
                 .fixedSize(horizontal: false, vertical: true)
@@ -256,23 +256,23 @@ struct WhiteBalanceStep: View {
     /// "10% grey", "50% grey (92 nits)", "100 nits".
     var greyName: String {
         var s = shortName(Patterns.patch(hdr: guided.hdr, id: pid)?.name ?? pid)
-        if let r = s.range(of: "%") { s.replaceSubrange(r, with: "% grey") }
+        if let r = s.range(of: "%") { s.replaceSubrange(r, with: " % Grau") }
         return s
     }
 
     /// What to adjust: "Adjust Red and Blue Gain".
     var instructions: String {
         switch kind {
-        case .gain: return "Adjust Red and Blue \(brand.gainName)"
-        case .offset: return "Adjust Red and Blue \(brand.offsetName)"
+        case .gain: return "Rot- und Blau-\(brand.gainName) einstellen"
+        case .offset: return "Rot- und Blau-\(brand.offsetName) einstellen"
         case .fine:
-            if let s = suggestion { return "Adjust Red and Blue on the \(s)% control" }
-            return "Adjust Red and Blue on the control nearest this grey"
+            if let s = suggestion { return "Rot und Blau am \(s)-%-Regler einstellen" }
+            return "Rot und Blau am Regler einstellen, der diesem Grau am nächsten ist"
         }
     }
 
     var whereText: String {
-        kind == .fine ? brand.whiteBalancePath.replacingOccurrences(of: " (set it to 2 Point)", with: "") + " › 10 or 20 Point"
+        kind == .fine ? brand.whiteBalancePath.replacingOccurrences(of: " (auf 2 Punkte stellen)", with: "").replacingOccurrences(of: " › 2 Punkte", with: "") + " › 10 oder 20 Punkte"
             : brand.whiteBalancePath
     }
 
@@ -291,17 +291,17 @@ struct WhiteBalanceStep: View {
                     .padding(.top, 4)
             }
             HStack(spacing: 20) {
-                Button("Can't get closer") {
+                Button("Näher geht nicht") {
                     guided.markLimit(kind == .gain ? "bright" : kind == .offset ? "dark" : "fine:\(pid)")
                     next(done: true)
                 }
                 if kind == .fine && nextGrey(after: pid) != nil {
-                    Button("Back to the check") { guided.go(.check) }
+                    Button("Zurück zur Prüfung") { guided.go(.check) }
                 }
             }
             .buttonStyle(LinkButtonStyle())
             VStack(alignment: .leading, spacing: 6) {
-                Text("TV menu: \(whereText)")
+                Text("TV-Menü: \(whereText)")
                     .font(.small)
                     .secondaryText()
                     .fixedSize(horizontal: false, vertical: true)
@@ -320,11 +320,11 @@ struct WhiteBalanceStep: View {
     @ViewBuilder var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             if kind == .fine {
-                Eyebrow(text: "Fine-tune \(greyName)")
+                Eyebrow(text: "Feinabstimmung \(greyName)")
             }
             Text(instructions)
                 .stepTitleStyle()
-            Text("Until both bars sit on the line. Leave Green alone.")
+            Text("Bis beide Balken auf der Linie stehen. Grün nicht verändern.")
                 .font(.captionBrand)
                 .secondaryText()
         }
@@ -341,9 +341,9 @@ struct WhiteBalanceStep: View {
 
     var nextTitle: String {
         switch kind {
-        case .gain: return "Next: dark end"
-        case .offset: return "Next: check"
-        case .fine: return nextGrey(after: pid) != nil ? "Next grey" : "Back to the check"
+        case .gain: return "Weiter: dunkles Ende"
+        case .offset: return "Weiter: Prüfung"
+        case .fine: return nextGrey(after: pid) != nil ? "Nächstes Grau" : "Zurück zur Prüfung"
         }
     }
 
@@ -372,11 +372,11 @@ struct WhiteBalanceStep: View {
 
     var demoControls: [(label: String, key: String)] {
         switch kind {
-        case .gain: return [("Red \(brand.gainName)", "gain:R"), ("Blue \(brand.gainName)", "gain:B")]
-        case .offset: return [("Red \(brand.offsetName)", "offset:R"), ("Blue \(brand.offsetName)", "offset:B")]
+        case .gain: return [("Rot-\(brand.gainName)", "gain:R"), ("Blau-\(brand.gainName)", "gain:B")]
+        case .offset: return [("Rot-\(brand.offsetName)", "offset:R"), ("Blau-\(brand.offsetName)", "offset:B")]
         case .fine:
             let p = suggestion ?? Int((Patterns.patch(hdr: guided.hdr, id: pid)?.percent ?? 50).rounded())
-            return [("Red \(p)%", "p20:R:\(p)"), ("Blue \(p)%", "p20:B:\(p)")]
+            return [("Rot \(p) %", "p20:R:\(p)"), ("Blau \(p) %", "p20:B:\(p)")]
         }
     }
 
@@ -393,11 +393,11 @@ struct WhiteBalanceStep: View {
         }
         if let r = guided.live.reading {
             if let m = r.mismatch {
-                TipRow(tone: .limit, text: "\(m) Is the right file playing, with the camera pointed at the centre?")
+                TipRow(tone: .limit, text: "\(m) Läuft das richtige Video, und zeigt die Kamera auf die Mitte?")
             } else {
                 VStack(alignment: .leading, spacing: 14) {
-                    ChannelBalanceRow(label: "Red", value: r.qR, colour: Theme.red, chime: chimeKey("R"))
-                    ChannelBalanceRow(label: "Blue", value: r.qB, colour: Theme.blue, chime: chimeKey("B"))
+                    ChannelBalanceRow(label: "Rot", value: r.qR, colour: Theme.red, chime: chimeKey("R"))
+                    ChannelBalanceRow(label: "Blau", value: r.qB, colour: Theme.blue, chime: chimeKey("B"))
                     BalanceScale()
                 }
                 if let stuck = stillNotice(r) {
@@ -417,29 +417,29 @@ struct WhiteBalanceStep: View {
     /// Fine-tune: the bars haven't moved for a minute, so it may be the wrong control.
     func stillNotice(_ r: LiveReading) -> String? {
         guard kind == .fine, !r.ok, let s = still, Date().timeIntervalSince(s.since) > 60 else { return nil }
-        return "The bars haven't moved for a minute. If you've been adjusting, it may be the wrong control: try the one a step above or below, and when you find it, pick it under “The control that moves this grey”."
+        return "Die Balken haben sich seit einer Minute nicht bewegt. Wenn du verstellt hast, ist es vielleicht der falsche Regler: Probier den eine Stufe darüber oder darunter, und wähle ihn dann unter „Der Regler, der dieses Grau bewegt“."
     }
 
     func tips(_ r: LiveReading) -> [(text: String, kind: TipList.TipKind)] {
-        if r.steady { return [("Both channels are on target. Keep these TV settings.", .done)] }
-        var out = [wbTip("Red", r.qR ?? 0), wbTip("Blue", r.qB ?? 0)]
+        if r.steady { return [("Beide Kanäle sind im Ziel. Behalte diese TV-Einstellungen.", .done)] }
+        var out = [wbTip("Rot", r.qR ?? 0), wbTip("Blau", r.qB ?? 0)]
         if kind == .fine, !r.ok, let s = still, Date().timeIntervalSince(s.since) > 60 {
-            out.append(("The bars haven't moved for a minute. If you've been adjusting, it may be the wrong control: try the one a step above or below, and when you find it, pick it under “The control that moves this grey”.", .limit))
+            out.append(("Die Balken haben sich seit einer Minute nicht bewegt. Wenn du verstellt hast, ist es vielleicht der falsche Regler: Probier den eine Stufe darüber oder darunter, und wähle ihn dann unter „Der Regler, der dieses Grau bewegt“.", .limit))
         }
         return out
     }
 
     func wbTip(_ name: String, _ e: Double) -> (text: String, kind: TipList.TipKind) {
-        if abs(e) <= 0.012 { return ("\(name) is on target", .ok) }
+        if abs(e) <= 0.012 { return ("\(name) ist im Ziel", .ok) }
         let clicks = e.isFinite ? clamp(Int((abs(e) / 0.008).rounded()), 1, 10) : 1
         let control: String
         switch kind {
         case .gain: control = "\(name) \(brand.gainName)"
         case .offset: control = "\(name) \(brand.offsetName)"
-        case .fine: control = suggestion.map { "\(name) on the \($0)% control" } ?? "\(name) on the multipoint control"
+        case .fine: control = suggestion.map { "\(name) am \($0)-%-Regler" } ?? "\(name) am Mehrpunkt-Regler"
         }
-        return ("\(name) is \(fmt(abs(e) * 100, 0))% \(e > 0 ? "too strong" : "too weak"): "
-                + "\(e > 0 ? "lower" : "raise") \(control) about \(clicks) click\(clicks > 1 ? "s" : ""), then watch the bar.", .todo)
+        return ("\(name) ist \(fmt(abs(e) * 100, 0)) % \(e > 0 ? "zu stark" : "zu schwach"): "
+                + "\(control) um etwa \(clicks) Klick\(clicks > 1 ? "s" : "") \(e > 0 ? "senken" : "erhöhen") und den Balken beobachten.", .todo)
     }
 }
 
@@ -454,12 +454,12 @@ fileprivate struct BigWhiteTarget: View {
             WhiteTarget(uv: reading.uv, d65: reading.d65uv, ok: reading.ok)
                 .frame(width: 150, height: 150)
             VStack(alignment: .leading, spacing: 6) {
-                Text(reading.steady ? "On target"
-                     : reading.ok ? "In the ring. Hold still…" : "Bring the dot into the ring")
+                Text(reading.steady ? "Im Ziel"
+                     : reading.ok ? "Im Ring. Ruhig halten …" : "Bring den Punkt in den Ring")
                     .font(.bodyStrong)
                     .foregroundStyle(reading.ok ? Theme.green : Color.white)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("dE \(fmt(reading.de, 1)) from D65")
+                Text("dE \(fmt(reading.de, 1)) von D65")
                     .font(.small)
                     .monospacedDigit()
                     .secondaryText()
@@ -468,8 +468,8 @@ fileprivate struct BigWhiteTarget: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("White point target")
-        .accessibilityValue(reading.steady ? "On target" : "dE \(fmt(reading.de, 1)) from D65")
+        .accessibilityLabel("Weißpunkt-Ziel")
+        .accessibilityValue(reading.steady ? "Im Ziel" : "dE \(fmt(reading.de, 1)) von D65")
     }
 }
 
@@ -499,7 +499,7 @@ fileprivate struct ColourChip: View {
                     }
                 }
                 .frame(width: 32, height: 32)
-                Text(id.capitalized)
+                Text(colourName(id))
                     .font(.micro)
                     .foregroundStyle(selected ? Color.white : Theme.textSecondary)
                     .lineLimit(1)
@@ -509,14 +509,14 @@ fileprivate struct ColourChip: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(id.capitalized + (limit ? ", as close as this TV gets" : done ? ", done" : ""))
+        .accessibilityLabel(colourName(id) + (limit ? ", näher geht es bei diesem TV nicht" : done ? ", fertig" : ""))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
 struct ColoursStep: View {
     @ObservedObject var guided: GuidedController
-    /// "Next colour" was tapped before this colour got on target: ask whether it's as close as it gets.
+    /// "Nächste Farbe" was tapped before this colour got on target: ask whether it's as close as it gets.
     @State private var unfinished: String?
 
     var current: String {
@@ -534,10 +534,10 @@ struct ColoursStep: View {
 
     @ViewBuilder var colours: some View {
         let cur = current
-        let name = cur.capitalized
+        let name = colourName(cur)
         VStack(alignment: .leading, spacing: 12) {
             if guided.tv.isDemo { DemoNote() }
-            Text("Bring \(name) onto its ring")
+            Text("Bring \(name) auf seinen Ring")
                 .stepTitleStyle()
             HStack(alignment: .top, spacing: 0) {
                 ForEach(Patterns.colourIDs, id: \.self) { c in
@@ -550,7 +550,7 @@ struct ColoursStep: View {
                 }
             }
             if guided.latestBefore == nil {
-                TipRow(tone: .limit, text: "Run the Before check first, so brightness can be judged against this TV's own white.")
+                TipRow(tone: .limit, text: "Mach zuerst die Vorher-Messung, damit die Helligkeit am eigenen Weiß dieses TVs gemessen werden kann.")
             } else if !guided.tv.isDemo, let before = guided.lastSession?.before,
                       let note = GamutCheck.note(Analysis.analyse(before, hdr: guided.hdr), mode: guided.mode, brand: guided.tv.brand) {
                 TipRow(tone: .limit, text: note)
@@ -559,12 +559,12 @@ struct ColoursStep: View {
             liveView(cur)
             if guided.tv.isDemo && cms != .off {
                 DemoRemote(guided: guided, controls: cms == .rgbSliders
-                           ? [("\(name) Red", "cms:\(cur):R"), ("\(name) Green", "cms:\(cur):G"), ("\(name) Blue", "cms:\(cur):B")]
+                           ? [("\(name) Rot", "cms:\(cur):R"), ("\(name) Grün", "cms:\(cur):G"), ("\(name) Blau", "cms:\(cur):B")]
                            : [("\(name) \(guided.tv.brand.cmsNames.hue)", "hsl:\(cur):hue"),
                               ("\(name) \(guided.tv.brand.cmsNames.saturation)", "hsl:\(cur):sat"),
                               ("\(name) \(guided.tv.brand.cmsNames.brightness)", "hsl:\(cur):lum")])
             }
-            Button("Can't get closer") {
+            Button("Näher geht nicht") {
                 let c = current
                 guided.markLimit(c)
                 guided.finishColour(c, done: true)
@@ -573,18 +573,18 @@ struct ColoursStep: View {
             .buttonStyle(LinkButtonStyle())
             VStack(alignment: .leading, spacing: 6) {
                 if cms == .off {
-                    Text("No colour controls are set for this TV: just check the colours, or choose its colour menu in Screen settings.")
+                    Text("Für diesen TV sind keine Farbregler eingestellt: Prüfe nur die Farben, oder wähle sein Farbmenü in den Bildschirm-Einstellungen.")
                         .font(.small)
                         .secondaryText()
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text("TV menu: \(guided.tv.brand.colourMenuPath) › \(name)")
+                Text("TV-Menü: \(guided.tv.brand.colourMenuPath) › \(name)")
                     .font(.small)
                     .secondaryText()
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .pinnedAction(isLastColour(cur) ? "Finish colours" : "Next colour") {
+        .pinnedAction(isLastColour(cur) ? "Farben abschließen" : "Nächste Farbe") {
             // Worked out at tap time: the pinned button can outlive this colour.
             let c = current
             let onTarget = (guided.live.reading?.id == c && (guided.live.reading?.steady ?? false)) || cms == .off
@@ -595,10 +595,10 @@ struct ColoursStep: View {
                 unfinished = c
             }
         }
-        .confirmationDialog("\((unfinished ?? cur).capitalized) isn't on target yet",
+        .confirmationDialog("\(colourName(unfinished ?? cur)) ist noch nicht im Ziel",
                             isPresented: Binding(get: { unfinished != nil }, set: { if !$0 { unfinished = nil } }),
                             titleVisibility: .visible) {
-            Button("Move on: it's as close as this TV gets") {
+            Button("Weiter: näher geht es bei diesem TV nicht") {
                 if let c = unfinished {
                     guided.markLimit(c)
                     guided.finishColour(c, done: true)
@@ -606,9 +606,9 @@ struct ColoursStep: View {
                 }
                 unfinished = nil
             }
-            Button("Keep adjusting", role: .cancel) { unfinished = nil }
+            Button("Weiter einstellen", role: .cancel) { unfinished = nil }
         } message: {
-            Text("If the sliders have stopped bringing the dot closer to its ring, the TV has reached its limit for this colour. That's common, and the app will note it in your results.")
+            Text("Wenn die Regler den Punkt nicht mehr näher an den Ring bringen, ist der TV bei dieser Farbe an seiner Grenze. Das ist normal, und die App vermerkt es im Ergebnis.")
         }
         .onAppear { show() }
     }
@@ -628,13 +628,13 @@ struct ColoursStep: View {
         }
         if let r = guided.live.reading, r.id == cur {
             if let m = r.mismatch {
-                TipRow(tone: .limit, text: "\(m) Is the right file playing, with the camera pointed at the centre?")
+                TipRow(tone: .limit, text: "\(m) Läuft das richtige Video, und zeigt die Kamera auf die Mitte?")
             } else {
                 if let t = r.tuv {
                     VStack(spacing: 4) {
                         GamutChart(dots: [GamutChart.Dot(id: cur, uv: r.uv, target: t, de: r.de)], hdr: guided.hdr)
                             .frame(maxHeight: 220)
-                        Text("Ring: target · dot: now · dE \(fmt(r.de, 1))")
+                        Text("Ring: Ziel · Punkt: jetzt · dE \(fmt(r.de, 1))")
                             .font(.small)
                             .monospacedDigit()
                             .secondaryText()
@@ -656,17 +656,17 @@ struct ColoursStep: View {
             let h = r.rgbHint
             let stuck = r.outOfReach?.channels ?? []
             VStack(spacing: 14) {
-                ForEach(Array(["Red", "Green", "Blue"].enumerated()), id: \.offset) { j, label in
+                ForEach(Array(["Rot", "Grün", "Blau"].enumerated()), id: \.offset) { j, label in
                     // The hint says how far to move the slider (+ raise); drawn as the error (+ too much).
                     let v: Double? = (h == nil || stuck.contains(["R", "G", "B"][j])) ? nil : -h![j] * 100
                     ColourControlRow(label: label, value: v, colour: colour, fullScale: 20, tolerance: 3,
-                                     caption: v.map { $0 > 0 ? "Too much: lower it" : "Too little: raise it" },
+                                     caption: v.map { $0 > 0 ? "Zu viel: senken" : "Zu wenig: erhöhen" },
                                      chime: chimeKey(cur, label))
                 }
                 BalanceScale()
             }
             if r.rgbApprox {
-                Text("Estimated: the Before check didn't get all three primaries.")
+                Text("Geschätzt: Die Vorher-Messung hat nicht alle drei Grundfarben erfasst.")
                     .font(.small)
                     .secondaryText()
                     .fixedSize(horizontal: false, vertical: true)
@@ -675,13 +675,13 @@ struct ColoursStep: View {
             let n = guided.tv.brand.cmsNames
             VStack(spacing: 14) {
                 ColourControlRow(label: n.hue, value: r.hue, colour: colour, fullScale: 10, tolerance: 2,
-                                 caption: "Leans toward \(r.toward?.capitalized ?? "a neighbour"): move \(n.hue) a click and keep going the way that shrinks the bar",
+                                 caption: "Neigt zu \(r.toward.map(colourName) ?? "einer Nachbarfarbe"): \(n.hue) einen Klick verstellen und in die Richtung weitermachen, in der der Balken kleiner wird",
                                  chime: chimeKey(cur, "hue"))
                 ColourControlRow(label: n.saturation, value: r.sat, colour: colour, fullScale: 15, tolerance: 3,
-                                 caption: (r.sat ?? 0) > 0 ? "Too strong: lower \(n.saturation)" : "Too weak: raise \(n.saturation)",
+                                 caption: (r.sat ?? 0) > 0 ? "Zu kräftig: \(n.saturation) senken" : "Zu blass: \(n.saturation) erhöhen",
                                  chime: chimeKey(cur, "sat"))
                 ColourControlRow(label: n.brightness, value: r.lum, colour: colour, fullScale: 25, tolerance: 5,
-                                 caption: (r.lum ?? 0) > 0 ? "Too bright: lower \(n.brightness)" : "Too dim: raise \(n.brightness)",
+                                 caption: (r.lum ?? 0) > 0 ? "Zu hell: \(n.brightness) senken" : "Zu dunkel: \(n.brightness) erhöhen",
                                  chime: chimeKey(cur, "lum"))
                 BalanceScale()
             }
@@ -694,28 +694,28 @@ struct ColoursStep: View {
     }
 
     func tips(_ d: LiveReading, _ cur: String) -> [(text: String, kind: TipList.TipKind)] {
-        let name = cur.capitalized
-        if d.steady { return [("\(name) is on target. Nice.", .done)] }
+        let name = colourName(cur)
+        if d.steady { return [("\(name) ist im Ziel. Gut gemacht.", .done)] }
         var t: [(text: String, kind: TipList.TipKind)] = []
         switch cms {
         case .off:
-            return [("Nothing to adjust on this TV; just note the numbers.", .ok)]
+            return [("An diesem TV gibt es nichts einzustellen; notier dir einfach die Werte.", .ok)]
         case .hsl:
             break                                   // each bar says what to do
         case .rgbSliders:
             guard let h = d.rgbHint else {
-                return [("Run the Before check first: the Red/Green/Blue hints need this TV's white as a reference.", .todo)]
+                return [("Mach zuerst die Vorher-Messung: Die Hinweise für Rot/Grün/Blau brauchen das Weiß dieses TVs als Bezug.", .todo)]
             }
-            let names = ["Red", "Green", "Blue"]
+            let names = ["Rot", "Grün", "Blau"]
             let stuck = (d.outOfReach?.channels ?? []).compactMap { ["R", "G", "B"].firstIndex(of: $0) }
             let order = [0, 1, 2].filter { !stuck.contains($0) }.sorted { abs(h[$0]) > abs(h[$1]) }
             _ = order                               // each bar says what to do
             if let o = d.outOfReach {
-                let others = [0, 1, 2].filter { !stuck.contains($0) }.map { names[$0].lowercased() }.joined(separator: " and ")
-                t.append(("**Out of reach:** to match exactly, \(name) would need \(stuck.map { names[$0] }.joined(separator: " and ")) below zero. \(name) sits beyond what this TV's \(others) can mix, so that slider stops helping once it reaches zero. The best this colour can get is about **dE \(fmt(o.bestDE))**. When you're there, use **Can't get closer**.", .limit))
+                let others = [0, 1, 2].filter { !stuck.contains($0) }.map { names[$0].lowercased() }.joined(separator: " und ")
+                t.append(("**Nicht erreichbar:** Für einen exakten Treffer bräuchte \(name) \(stuck.map { names[$0] }.joined(separator: " und ")) unter null. \(name) liegt außerhalb dessen, was \(others) dieses TVs mischen können, deshalb hilft der Regler ab null nicht mehr. Besser als etwa **dE \(fmt(o.bestDE))** wird diese Farbe nicht. Wenn du dort bist, tippe auf **Näher geht nicht**.", .limit))
             }
         }
-        if t.isEmpty && d.ok { t.append(("Close enough - holding steady…", .ok)) }
+        if t.isEmpty && d.ok { t.append(("Nah genug – halte ruhig …", .ok)) }
         return t
     }
 }
@@ -733,13 +733,13 @@ struct FineStep: View {
             MenuQuestionCard(tv: guided.tv, colours: false)
         } else if guided.tv.multipoint == .none {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Fine-tune").stepTitleStyle()
-                Text("This TV has only 2-point white balance (Screen settings), so there's nothing to fine-tune beyond the bright and dark ends.")
+                Text("Feinabstimmung").stepTitleStyle()
+                Text("Dieser TV hat nur einen 2-Punkt-Weißabgleich (Bildschirm-Einstellungen), deshalb gibt es außer hellem und dunklem Ende nichts fein abzustimmen.")
                     .font(.bodyBrand)
                     .secondaryText()
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .pinnedAction("Back to the check") { guided.go(.check) }
+            .pinnedAction("Zurück zur Prüfung") { guided.go(.check) }
         } else if holdingFinder || (!guided.finderReady && !guided.finderSkipped) {
             PointFinderView(guided: guided, holding: $holdingFinder)
         } else {
@@ -760,7 +760,7 @@ struct FineTuneView: View {
             WhiteBalanceStep(guided: guided, kind: .fine, pid: cur)
                 .id(cur)
             VStack(alignment: .leading, spacing: 8) {
-                Eyebrow(text: "Greys")
+                Eyebrow(text: "Grautöne")
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(guided.plan.fine, id: \.self) { pid in
@@ -770,7 +770,7 @@ struct FineTuneView: View {
                                 guided.showLive(pid)
                             } label: {
                                 Text(shortName(Patterns.patch(hdr: guided.hdr, id: pid)?.name ?? pid)
-                                     + (sugg[pid].map { " → TV \($0)%" } ?? "")
+                                     + (sugg[pid].map { " → TV \($0) %" } ?? "")
                                      + (guided.state.finder.overrides[pid] != nil ? " ✓" : ""))
                                     .font(.captionBrand)
                                     .foregroundStyle(selected ? Color.white : Theme.textSecondary)
@@ -790,30 +790,30 @@ struct FineTuneView: View {
             Card(spacing: 8) {
                 if !guided.finderSkipped {
                     HStack(spacing: 8) {
-                        Text("The control that moves this grey")
+                        Text("Der Regler, der dieses Grau bewegt")
                             .font(.bodyStrong)
                             .foregroundStyle(.white)
                         Spacer(minLength: 4)
-                        Picker("The control that moves this grey", selection: Binding(
+                        Picker("Der Regler, der dieses Grau bewegt", selection: Binding(
                             get: { guided.state.finder.overrides[cur] ?? 0 },
                             set: { guided.setOverride(cur, point: $0 == 0 ? nil : $0) })) {
-                            Text(sugg[cur].map { "TV \($0)% (measured)" } ?? "Measured").tag(0)
+                            Text(sugg[cur].map { "TV \($0) % (gemessen)" } ?? "Gemessen").tag(0)
                             ForEach(Array(stride(from: guided.grid, through: 100, by: guided.grid)), id: \.self) { v in
-                                Text("TV \(v)%").tag(v)
+                                Text("TV \(v) %").tag(v)
                             }
                         }
                         .pickerStyle(.menu)
                         .tint(Theme.tealBright)
                         .font(.bodyBrand)
                     }
-                    Text("If you pick one, it's remembered for this TV, and the suggestions for nearby greys adjust to match.")
+                    Text("Wenn du einen wählst, merkt sich die App das für diesen TV, und die Vorschläge für benachbarte Grautöne passen sich an.")
                         .font(.small)
                         .secondaryText()
                         .fixedSize(horizontal: false, vertical: true)
-                    Button("Run the point finder again") { guided.resetFinder() }
+                    Button("Punktsuche erneut starten") { guided.resetFinder() }
                         .buttonStyle(LinkButtonStyle(font: .captionStrong))
                 } else {
-                    Text("If the bars don't move, try the control one step lower or higher.")
+                    Text("Wenn sich die Balken nicht bewegen, probier den Regler eine Stufe tiefer oder höher.")
                         .font(.small)
                         .secondaryText()
                         .fixedSize(horizontal: false, vertical: true)
@@ -880,9 +880,9 @@ struct PointFinderView: View {
 
     /// The main action for the state on screen; none while measuring (Cancel is in the page).
     var pinnedTitle: String? {
-        if showingResult { return "Fine-tune with these points" }
+        if showingResult { return "Mit diesen Punkten fein abstimmen" }
         if guided.runner.running { return nil }
-        return haveBase ? "I've made the four changes - measure" : "Measure (about 2½ minutes)"
+        return haveBase ? "Ich habe die vier Änderungen gemacht – messen" : "Messen (etwa 2½ Minuten)"
     }
 
     func pinnedTap() {
@@ -904,15 +904,15 @@ struct PointFinderView: View {
     }
 
     @ViewBuilder var result: some View {
-        Text("Here's what each control moves").stepTitleStyle()
-        Text("TV control → moves the grey at")
+        Text("Das bewegt jeder Regler").stepTitleStyle()
+        Text("TV-Regler → bewegt das Grau bei")
             .font(.bodyBrand)
             .secondaryText()
         Card(spacing: 4) {
             ForEach(Array(guided.finderMap.enumerated()), id: \.offset) { _, m in
                 let shift = m.level - Double(m.point)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(verbatim: "\(m.channel == "R" ? "Red" : m.channel == "B" ? "Blue" : "TV") \(m.point)")
+                    Text(verbatim: "\(m.channel == "R" ? "Rot" : m.channel == "B" ? "Blau" : "TV") \(m.point)")
                         .font(.brand(16, relativeTo: .body))
                         .foregroundStyle(.white)
                     Spacer(minLength: 8)
@@ -920,7 +920,7 @@ struct PointFinderView: View {
                         Text(verbatim: "→ \(fmt(m.level, 0))%")
                             .font(.brand(17, relativeTo: .body))
                             .foregroundStyle(Theme.tealBright)
-                        Text(verbatim: "Shift \(signed(shift, 0))")
+                        Text(verbatim: "Verschiebung \(signed(shift, 0))")
                             .font(.tiny)
                             .foregroundStyle(abs(shift) >= 5 ? Theme.limit : Theme.green)
                     }
@@ -929,18 +929,18 @@ struct PointFinderView: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        TipRow(tone: .todo, text: "**Now put them back.** Set those four controls back to where they were (−10 each) before fine-tuning.")
+        TipRow(tone: .todo, text: "**Jetzt zurückstellen.** Stell die vier Regler vor der Feinabstimmung wieder auf ihren alten Wert (jeweils −10).")
     }
 
     var stepOneText: String {
-        "Measure the greys as they are. Tap Measure, then play **\(guided.finderFile)** on the TV."
+        "Miss die Grautöne so, wie sie sind. Tippe auf Messen und spiel dann **\(guided.finderFile)** auf dem TV ab."
     }
 
     @ViewBuilder var finding: some View {
-        Text(guided.runner.running ? "Finding your TV's points" : "Find your TV's controls").stepTitleStyle()
+        Text(guided.runner.running ? "Suche die Punkte deines TVs" : "Regler deines TVs finden").stepTitleStyle()
         Card(hero: true) {
-            Eyebrow(text: "Optional · about 6 minutes")
-            Text("Step \(step) of 3")
+            Eyebrow(text: "Optional · etwa 6 Minuten")
+            Text("Schritt \(step) von 3")
                 .font(.cardTitle)
                 .tracking(-0.6)
                 .foregroundStyle(.white)
@@ -951,26 +951,26 @@ struct PointFinderView: View {
                     .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
             case 2:
-                Text("Nudge four controls in the multipoint menu, exactly as listed:")
+                Text("Verstell vier Regler im Mehrpunkt-Menü genau wie aufgelistet:")
                     .font(.bodyBrand)
                     .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
                 Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 6) {
                     ForEach(Array(PointFinder.nudges.enumerated()), id: \.offset) { _, n in
                         GridRow {
-                            Text(verbatim: "TV \(n.point)% control").foregroundStyle(.white)
-                            Text(n.channel == "R" ? "Red" : "Blue").foregroundStyle(Theme.channel(n.channel))
+                            Text(verbatim: "TV-Regler \(n.point) %").foregroundStyle(.white)
+                            Text(n.channel == "R" ? "Rot" : "Blau").foregroundStyle(Theme.channel(n.channel))
                             Text(verbatim: "+\(PointFinder.nudge)").foregroundStyle(.white)
                         }
                     }
                 }
                 .font(.bodyBrand)
-                Text("Then measure again with the same video. The app compares the two and finds each control.")
+                Text("Miss dann noch einmal mit demselben Video. Die App vergleicht beide Messungen und findet jeden Regler.")
                     .font(.captionBrand)
                     .secondaryText()
                     .fixedSize(horizontal: false, vertical: true)
             default:
-                Text("Measure again with the same video. The app compares the two and finds each control.")
+                Text("Miss noch einmal mit demselben Video. Die App vergleicht beide Messungen und findet jeden Regler.")
                     .font(.bodyBrand)
                     .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
@@ -984,7 +984,7 @@ struct PointFinderView: View {
             }
             .accessibilityHidden(true)
         }
-        Text("A TV's “40%” control often moves a different grey. This finds where each one really acts.")
+        Text("Der „40 %“-Regler eines TVs bewegt oft ein anderes Grau. Das hier findet heraus, wo jeder Regler wirklich wirkt.")
             .font(.captionBrand)
             .secondaryText()
             .fixedSize(horizontal: false, vertical: true)
@@ -995,18 +995,18 @@ struct PointFinderView: View {
             MeasuringCard(runner: guided.runner, file: guided.finderFile, mode: guided.mode)
         }
         Card(spacing: 0) {
-            FinderStatusRow(text: "Measure the greys as they are",
+            FinderStatusRow(text: "Grautöne messen, wie sie sind",
                             state: haveBase ? .done : guided.runner.running ? .active : .waiting)
-            FinderStatusRow(text: "Nudge four controls (+\(PointFinder.nudge) each)",
+            FinderStatusRow(text: "Vier Regler verstellen (jeweils +\(PointFinder.nudge))",
                             state: step == 3 ? .done : step == 2 ? .active : .waiting)
-            FinderStatusRow(text: "Measure again and find each control",
+            FinderStatusRow(text: "Erneut messen und jeden Regler finden",
                             state: step == 3 ? .active : .waiting)
         }
         if guided.runner.running {
-            Button("Cancel") { guided.runner.cancel() }
+            Button("Abbrechen") { guided.runner.cancel() }
                 .buttonStyle(SecondaryButtonStyle())
         } else {
-            Button("Skip: fine-tune without it") { guided.skipFinder() }
+            Button("Überspringen: ohne fein abstimmen") { guided.skipFinder() }
                 .buttonStyle(LinkButtonStyle())
         }
     }
@@ -1027,8 +1027,8 @@ struct DemoRemote: View {
                         .font(.bodyBrand)
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    key("\u{2212}", accessibility: "\(c.label) down") { guided.demoPress([c.key: -1]) }
-                    key("+", accessibility: "\(c.label) up") { guided.demoPress([c.key: 1]) }
+                    key("\u{2212}", accessibility: "\(c.label) runter") { guided.demoPress([c.key: -1]) }
+                    key("+", accessibility: "\(c.label) hoch") { guided.demoPress([c.key: 1]) }
                 }
             }
         }

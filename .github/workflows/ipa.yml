@@ -17,7 +17,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Neuestes Xcode wählen
         run: |
@@ -28,6 +28,14 @@ jobs:
           sudo xcode-select -s "$XCODE/Contents/Developer"
           xcodebuild -version
           xcodebuild -showsdks | grep -i iphoneos || true
+          {
+            echo "### Xcode"
+            echo '```'
+            ls -d /Applications/Xcode*.app
+            xcodebuild -version
+            xcodebuild -showsdks | grep -i iphoneos
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: App bauen (ohne Signatur)
         run: |
@@ -52,9 +60,23 @@ jobs:
       - name: Fehler anzeigen
         if: failure()
         run: |
-          grep -n -E "error:" build.log | sort -u | head -80 || true
+          grep -E "error:" build.log | sort -u | head -80 || true
           echo "----- Ende des Logs -----"
           tail -60 build.log
+          # Fehler auch als Anmerkungen und in der Zusammenfassung zeigen (ohne Login lesbar)
+          grep -E "error:" build.log | sort -u | head -40 | while IFS= read -r line; do
+            echo "::error title=xcodebuild::${line//$'\n'/ }"
+          done
+          {
+            echo "### Fehler beim Bauen"
+            echo '```'
+            grep -E "error:" build.log | sort -u | head -80 || true
+            echo '```'
+            echo "### Ende des Logs"
+            echo '```'
+            tail -40 build.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: IPA packen
         run: |
@@ -65,7 +87,7 @@ jobs:
           zip -qry TV-Kalibrierung.ipa Payload
           ls -la TV-Kalibrierung.ipa
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: TV-Kalibrierung-ipa
           path: TV-Kalibrierung.ipa

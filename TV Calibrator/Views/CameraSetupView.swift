@@ -40,7 +40,7 @@ struct CameraSetupView: View {
             VStack(spacing: 8) {
                 CameraViewfinder(camera: camera)
                     .frame(height: 240)
-                Text("Blurry on purpose: it averages out the TV's pixels")
+                Text("Absichtlich unscharf: So mittelt die Kamera die Pixel des TVs")
                     .font(.small)
                     .secondaryText()
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -53,7 +53,7 @@ struct CameraSetupView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     if profiles.isStandard {
-                        TipRow(tone: .limit, text: "Using the standard profile: readings are approximate.")
+                        TipRow(tone: .limit, text: "Standardprofil aktiv: Die Messwerte sind nur ungefähr. Ein Referenz-Abgleich macht sie genauer.")
                     }
                     switch stage {
                     case .start: startStep
@@ -70,7 +70,7 @@ struct CameraSetupView: View {
             }
         }
         .screenBackground()
-        .navigationTitle("Set up the camera")
+        .navigationTitle("Kamera einrichten")
         .navigationBarTitleDisplayMode(.inline)
         .bottomAction {
             mainAction
@@ -90,22 +90,22 @@ struct CameraSetupView: View {
     @ViewBuilder var mainAction: some View {
         switch stage {
         case .start:
-            Button("Start the camera") { Task { await app.startCamera() } }
+            Button("Kamera starten") { Task { await app.startCamera() } }
                 .disabled(profiles.profile == nil || camera.busy)
         case .darkness:
             Button(darknessActionTitle) { Task { await measureDark() } }
                 .disabled(camera.busy)
         case .placement:
-            Button("Test reading") { Task { await runTest() } }
+            Button("Testmessung") { Task { await runTest() } }
                 .disabled(!camera.ready || camera.busy || profiles.profile == nil)
         case .ready:
-            Button("Done") { dismiss() }
+            Button("Fertig") { dismiss() }
         }
     }
 
     var darknessActionTitle: String {
-        if redoDark || messageTip?.tone == .limit { return "Measure the darkness again" }
-        return "Measure the darkness"
+        if redoDark || messageTip?.tone == .limit { return "Dunkelwert erneut messen" }
+        return "Dunkelwert messen"
     }
 
     // MARK: - Stages
@@ -115,12 +115,12 @@ struct CameraSetupView: View {
         if let tip = messageTip {
             TipRow(tone: tip.tone, text: tip.text)
         }
-        stepCard("1 · Camera profile") {
+        stepCard("1 · Kameraprofil") {
             if profiles.profile != nil && profiles.isStandard {
-                Text("No matching camera profile is installed for this iPhone.")
+                Text("Für dieses iPhone ist kein passendes Kameraprofil installiert.")
                     .font(.bodyBrand)
                     .foregroundStyle(.white)
-                Text("The standard profile works for now. Settings checks for a newer one.")
+                Text("Das Standardprofil funktioniert vorerst. Mit dem Referenz-Abgleich wird es genauer.")
                     .font(.captionBrand)
                     .secondaryText()
             } else if profiles.profile != nil {
@@ -131,21 +131,21 @@ struct CameraSetupView: View {
                 Text(profiles.summary)
                     .font(.bodyBrand)
                     .foregroundStyle(.white)
-                Button("Check again") { Task { await profiles.refresh() } }
+                Button("Erneut prüfen") { Task { await profiles.refresh() } }
                     .buttonStyle(SecondaryButtonStyle())
             }
         }
-        stepCard("2 · Start camera") {
-            Text("Exposure and focus stay locked after you start.")
+        stepCard("2 · Kamera starten") {
+            Text("Belichtung und Fokus bleiben nach dem Start gesperrt.")
                 .font(.bodyBrand)
                 .foregroundStyle(.white)
         }
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Next: measure darkness")
+                Text("Weiter: Dunkelwert messen")
                     .font(.bodyBrand)
                     .foregroundStyle(.white)
-                Text("Then place your phone on a stand")
+                Text("Dann das iPhone in die Halterung stellen")
                     .font(.captionBrand)
                     .secondaryText()
             }
@@ -161,17 +161,17 @@ struct CameraSetupView: View {
     /// Step 3: the sensor's baseline with the lens in total darkness.
     @ViewBuilder var darknessStep: some View {
         stepCard(doneSoFar) {
-            Text("3 · Measure darkness")
+            Text("3 · Dunkelwert messen")
                 .font(.cardTitle)
                 .tracking(-0.6)
                 .foregroundStyle(.white)
             DarknessIllustration()
-            Text("This needs **total darkness**: lay the iPhone screen-up on a table, so the camera is pressed flat against it. A fingertip isn't enough.")
+            Text("Dafür braucht es **völlige Dunkelheit**: Leg das iPhone mit dem Display nach oben auf einen Tisch, sodass die Kamera flach aufliegt. Ein Finger reicht nicht.")
                 .font(.captionBrand)
                 .secondaryText()
                 .fixedSize(horizontal: false, vertical: true)
             if redoDark && !camera.busy {
-                Button("Keep the last measurement") { redoDark = false }
+                Button("Letzte Messung behalten") { redoDark = false }
                     .buttonStyle(LinkButtonStyle(font: .captionStrong))
             }
         }
@@ -182,10 +182,10 @@ struct CameraSetupView: View {
 
     /// Step 4: the phone on a stand, pointing at the middle of the TV, and a test reading.
     @ViewBuilder var placementStep: some View {
-        Text("4 · Place the phone")
+        Text("4 · iPhone platzieren")
             .stepTitleStyle()
         PlacementIllustration()
-        Text("A hand's length (15–30 cm) from the TV, square to it, level with the centre. The grey patch should fill the yellow box with room to spare.")
+        Text("Eine Handlänge (15–30 cm) vor dem TV, gerade davor, auf Höhe der Mitte. Das graue Feld sollte das gelbe Kästchen großzügig ausfüllen.")
             .font(.bodyBrand)
             .secondaryText()
             .fixedSize(horizontal: false, vertical: true)
@@ -194,9 +194,9 @@ struct CameraSetupView: View {
         }
         switch test {
         case .reading(let luminance, let x, let y, let uneven)?:
-            TipRow(tone: .ok, text: "Test reading received")
+            TipRow(tone: .ok, text: "Testmessung erhalten")
             if uneven {
-                TipRow(tone: .limit, text: "The box isn't evenly lit: move closer so the patch fills it.")
+                TipRow(tone: .limit, text: "Das Kästchen ist nicht gleichmäßig hell: Geh näher ran, damit das Feld es ausfüllt.")
             }
             Card {
                 Text("\(fmt(luminance, luminance < 10 ? 2 : 1)) cd/m²")
@@ -221,17 +221,17 @@ struct CameraSetupView: View {
             Text(doneSoFar)
                 .font(.small)
                 .foregroundStyle(Theme.green)
-            Text("✓ Darkness measured")
+            Text("✓ Dunkelwert gemessen")
                 .font(.bodyBrand)
                 .foregroundStyle(Theme.green)
-            Text("✓ Phone placement checked")
+            Text("✓ Position geprüft")
                 .font(.bodyBrand)
                 .foregroundStyle(Theme.green)
             Text(lockedSummary)
                 .font(.captionBrand)
                 .secondaryText()
         }
-        TipRow(tone: .ok, text: "Ready to measure. Keep the phone still.")
+        TipRow(tone: .ok, text: "Bereit zum Messen. Halte das iPhone ruhig.")
     }
 
     // MARK: - Camera log
@@ -243,7 +243,7 @@ struct CameraSetupView: View {
             } label: {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Camera log")
+                        Text("Kamera-Protokoll")
                             .font(.bodyBrand)
                             .foregroundStyle(.white)
                         Text(checksText)
@@ -260,7 +260,7 @@ struct CameraSetupView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityValue(showLog ? "Shown" : "Hidden")
+            .accessibilityValue(showLog ? "Eingeblendet" : "Ausgeblendet")
 
             if showLog {
                 VStack(alignment: .leading, spacing: 8) {
@@ -271,17 +271,17 @@ struct CameraSetupView: View {
                             .fixedSize(horizontal: false, vertical: true)
                         VStack(alignment: .leading, spacing: 0) {
                             if camera.dark != nil && stage != .darkness {
-                                Button("Measure the darkness again") {
+                                Button("Dunkelwert erneut messen") {
                                     test = nil
                                     redoDark = true
                                 }
                                 .disabled(camera.busy)
                             }
                             if stage == .ready {
-                                Button("Test again") { test = nil }
+                                Button("Erneut testen") { test = nil }
                                     .disabled(camera.busy)
                             }
-                            Button("Stop the camera") { camera.stop() }
+                            Button("Kamera stoppen") { camera.stop() }
                                 .disabled(camera.busy)
                         }
                         .buttonStyle(LinkButtonStyle(font: .captionStrong))
@@ -300,44 +300,44 @@ struct CameraSetupView: View {
         }
     }
 
-    /// "4 setup checks complete" / "2 of 4 setup checks complete".
+    /// "Alle 4 Einrichtungsschritte erledigt" / "2 of 4 setup checks complete".
     var checksText: String {
         let done = [profiles.profile != nil, camera.running, camera.running && camera.dark != nil && !redoDark, testPassed]
             .filter { $0 }.count
-        return done == 4 ? "4 setup checks complete" : "\(done) of 4 setup checks complete"
+        return done == 4 ? "Alle 4 Einrichtungsschritte erledigt" : "\(done) von 4 Einrichtungsschritten erledigt"
     }
 
     // MARK: - Text
 
     /// The steps already done, shown above the next one.
     var doneSoFar: String {
-        profiles.profile != nil ? "✓ Profile · ✓ camera locked" : "✓ Camera locked"
+        profiles.profile != nil ? "✓ Profil · ✓ Kamera gesperrt" : "✓ Kamera gesperrt"
     }
 
     var lockedText: String {
         let s = camera.settings
-        let ap = s.aperture.map { String(format: "aperture f/%.1f", $0) } ?? "fixed aperture"
-        let size = camera.engine.capturedSize.isEmpty ? "" : ", RAW photos \(camera.engine.capturedSize)"
-        return "Locked: back main camera, ISO \(Int(s.iso ?? 0)), \(ap), focus closest\(size)"
+        let ap = s.aperture.map { String(format: "Blende f/%.1f", $0) } ?? "feste Blende"
+        let size = camera.engine.capturedSize.isEmpty ? "" : ", RAW-Fotos \(camera.engine.capturedSize)"
+        return "Gesperrt: Hauptkamera hinten, ISO \(Int(s.iso ?? 0)), \(ap), Fokus am nächsten\(size)"
     }
 
     /// One line for the ready summary.
     var lockedSummary: String {
         let s = camera.settings
-        let ap = s.aperture.map { String(format: "f/%.1f", $0) } ?? "fixed aperture"
-        return "Settings locked · ISO \(Int(s.iso ?? 0)) · \(ap) · focus fixed"
+        let ap = s.aperture.map { String(format: "f/%.1f", $0) } ?? "feste Blende"
+        return "Einstellungen gesperrt · ISO \(Int(s.iso ?? 0)) · \(ap) · Fokus fest"
     }
 
     /// The camera's own message, when it says something the stages don't: progress (teal) or a problem
     /// (orange), such as light getting in while measuring the darkness.
     var messageTip: (tone: TipRow.Tone, text: String)? {
         let m = camera.message
-        let quiet = ["The camera is off.", "Cover the lens and measure the darkness once.", "Ready to measure.",
-                     "Ready. Point the box at the centre of the TV."]
+        let quiet = ["Die Kamera ist aus.", "Deck die Linse ab und miss einmal den Dunkelwert.", "Bereit zum Messen.",
+                     "Bereit. Richte das Kästchen auf die Mitte des TVs."]
         if m.isEmpty || quiet.contains(m) { return nil }
         // "Measuring with the lens covered…" would contradict the screen-down instructions; the button
         // being busy says enough.
-        if m.hasPrefix("Measuring") { return nil }
+        if m.hasPrefix("Messe") { return nil }
         let tone: TipRow.Tone = m.hasSuffix("…") ? .todo : .limit
         return (tone: tone, text: m)
     }
@@ -347,7 +347,7 @@ struct CameraSetupView: View {
     func measureDark() async {
         test = nil
         await camera.measureDark()
-        if camera.message.hasPrefix("Ready") { redoDark = false }
+        if camera.message.hasPrefix("Bereit") { redoDark = false }
     }
 
     func runTest() async {
@@ -356,7 +356,7 @@ struct CameraSetupView: View {
         do {
             let r = try await meter.read()
             guard let xyz = r.xyz else {
-                test = .failed("No reading. Is the TV showing something bright in the box?")
+                test = .failed("Keine Messung. Zeigt der TV etwas Helles im Kästchen?")
                 return
             }
             let a = LiveAnalysis.of(xyz, hdr: false)
@@ -369,7 +369,7 @@ struct CameraSetupView: View {
 
     // MARK: - Parts
 
-    /// A step card: a teal eyebrow ("1 · Camera profile"), then the step.
+    /// A step card: a teal eyebrow ("1 · Kameraprofil"), then the step.
     func stepCard<C: View>(_ eyebrow: String, @ViewBuilder _ content: () -> C) -> some View {
         Card(spacing: 12) {
             Text(eyebrow)
@@ -399,7 +399,7 @@ private struct DarknessIllustration: View {
                 .frame(height: 2)
                 .padding(.horizontal, 20)
                 .padding(.top, 2)
-            Text("Screen facing up")
+            Text("Display nach oben")
                 .font(.tiny)
                 .secondaryText()
                 .padding(.top, 5)
@@ -409,7 +409,7 @@ private struct DarknessIllustration: View {
         .frame(height: 100)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("The iPhone lying screen-up on a table, its back camera pressed flat against it")
+        .accessibilityLabel("Das iPhone liegt mit dem Display nach oben auf dem Tisch, die Kamera flach aufgedrückt")
     }
 }
 
@@ -458,7 +458,7 @@ private struct PlacementIllustration: View {
                     p.addLine(to: CGPoint(x: ox + 307, y: 176))
                 }
                 .stroke(Theme.tealBright, style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                Text("15–30 cm · facing the centre")
+                Text("15–30 cm · auf die Mitte gerichtet")
                     .font(.tiny)
                     .secondaryText()
                     .fixedSize()
@@ -470,7 +470,7 @@ private struct PlacementIllustration: View {
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18))
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("The phone on a stand, 15 to 30 centimetres from the TV, facing the middle of the screen")
+        .accessibilityLabel("Das iPhone in einer Halterung, 15 bis 30 Zentimeter vor dem TV, auf die Bildmitte gerichtet")
     }
 }
 
@@ -483,7 +483,7 @@ struct LiveMeterView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                Picker("Targets", selection: $hdr) {
+                Picker("Ziele", selection: $hdr) {
                     Text("SDR").tag(false)
                     Text("HDR").tag(true)
                 }
@@ -493,7 +493,7 @@ struct LiveMeterView: View {
 
                 if let blocker = app.cameraBlocker {
                     TipRow(tone: .limit, text: blocker)
-                    NavigationLink("Set up the camera", value: Route.camera)
+                    NavigationLink("Kamera einrichten", value: Route.camera)
                         .buttonStyle(LinkButtonStyle())
                 }
                 if let e = meter.error {
@@ -501,16 +501,16 @@ struct LiveMeterView: View {
                 }
                 if let a = meter.analysis {
                     if a.kind == .white, let bal = a.bal {
-                        Eyebrow(text: "Live · greyscale")
+                        Eyebrow(text: "Live · Graustufen")
                         reading(a)
                         HStack(spacing: 24) {
                             WhiteTarget(uv: a.uv, d65: a.d65uv, ok: (a.de ?? 9) < 1)
                                 .frame(width: 110, height: 110)
                             VStack(alignment: .leading, spacing: 8) {
-                                Text("White point")
+                                Text("Weißpunkt")
                                     .font(.bodyStrong)
                                     .foregroundStyle(.white)
-                                Text("D65 target · dE \(fmt(a.de, 2))")
+                                Text("Ziel D65 · dE \(fmt(a.de, 2))")
                                     .font(.captionBrand)
                                     .monospacedDigit()
                                     .foregroundStyle((a.de ?? 9) < 1 ? Theme.green : Theme.textSecondary)
@@ -519,23 +519,23 @@ struct LiveMeterView: View {
                         }
                         .frame(minHeight: 110)
                         VStack(alignment: .leading, spacing: 12) {
-                            BalanceBar(label: "Red", value: bal.x - 1, colour: Theme.red)
-                            BalanceBar(label: "Green", value: bal.y - 1, colour: Theme.green)
-                            BalanceBar(label: "Blue", value: bal.z - 1, colour: Theme.blue)
+                            BalanceBar(label: "Rot", value: bal.x - 1, colour: Theme.red)
+                            BalanceBar(label: "Grün", value: bal.y - 1, colour: Theme.green)
+                            BalanceBar(label: "Blau", value: bal.z - 1, colour: Theme.blue)
                         }
                         if let adv = a.advice {
                             TipRow(tone: (a.de ?? 9) < 1 ? .ok : .todo, text: adv)
                         }
                     } else if let name = a.name, let t = a.tuv {
-                        Eyebrow(text: "Live · colour · \(name.capitalized)")
+                        Eyebrow(text: "Live · Farbe · \(colourName(name))")
                         reading(a)
                         GamutChart(dots: [GamutChart.Dot(id: name, uv: a.uv, target: t)], hdr: hdr)
                             .frame(maxWidth: 320, maxHeight: 225)
                             .frame(maxWidth: .infinity)
                         Card {
                             HStack(alignment: .top, spacing: 20) {
-                                figure("Hue", "\(signed(a.hue))°")
-                                figure("Saturation", "\(signed(a.sat))%")
+                                figure("Farbton", "\(signed(a.hue))°")
+                                figure("Sättigung", "\(signed(a.sat))%")
                             }
                         }
                     } else {
@@ -544,13 +544,13 @@ struct LiveMeterView: View {
                 } else if app.cameraBlocker == nil {
                     HStack(spacing: 10) {
                         ProgressView()
-                        Text("Reading…")
+                        Text("Messe …")
                             .font(.bodyBrand)
                             .secondaryText()
                     }
                     .padding(.vertical, 8)
                 }
-                Text("Point the measuring box at a solid patch. Readings stay on this iPhone.")
+                Text("Richte das Messkästchen auf eine einfarbige Fläche. Messwerte bleiben auf diesem iPhone.")
                     .font(.small)
                     .secondaryText()
                     .fixedSize(horizontal: false, vertical: true)
@@ -559,7 +559,7 @@ struct LiveMeterView: View {
             .padding(.vertical, 12)
         }
         .screenBackground()
-        .navigationTitle("Live meter")
+        .navigationTitle("Live-Messgerät")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { start() }
         .onChange(of: hdr) { _, _ in start() }

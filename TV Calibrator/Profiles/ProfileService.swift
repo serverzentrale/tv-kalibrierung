@@ -154,7 +154,7 @@ final class ProfileService: ObservableObject {
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
             let cat = try JSONDecoder().decode(ProfileCatalog.self, from: data)
             if let minFormat = cat.minAppFormat, minFormat > Config.catalogFormat {
-                if profile == nil { status = .offline("The profile server needs a newer version of the app. Update TV Calibrator.") }
+                if profile == nil { status = .offline("Der Profilserver braucht eine neuere App-Version.") }
                 return
             }
             catalog = cat
@@ -181,7 +181,7 @@ final class ProfileService: ObservableObject {
             choose()
         } catch {
             // Offline or a bad download: keep using what the phone has.
-            status = profile == nil ? .offline("Couldn't reach the profile server: \(error.localizedDescription)") : .ready
+            status = profile == nil ? .offline("Profilserver nicht erreichbar: \(error.localizedDescription)") : .ready
         }
     }
 
@@ -193,7 +193,7 @@ final class ProfileService: ObservableObject {
         let data = try Data(contentsOf: url)
         let p = try ProfileImport.parse(data)
         guard p.model == model else {
-            throw ProfileImport.Problem("That profile is for \(p.name.isEmpty ? p.model : p.name), not this iPhone (\(model)).")
+            throw ProfileImport.Problem("Dieses Profil ist für \(p.name.isEmpty ? p.model : p.name), nicht für dieses iPhone (\(model)).")
         }
         save(p, "imported.json")
         choose()
@@ -208,13 +208,13 @@ final class ProfileService: ObservableObject {
 
     /// e.g. "iPhone 18 Pro v1 (built in)".
     var profileLabel: String {
-        guard let p = profile else { return "None" }
+        guard let p = profile else { return "Keins" }
         let from: String
         switch source {
-        case .builtIn: from = "built in"
+        case .builtIn: from = "eingebaut"
         case .downloaded: from = "downloaded"
         case .imported: from = "imported"
-        case .standard: from = "standard profile"
+        case .standard: from = "Standardprofil"
         case nil: from = ""
         }
         return "\(p.name.isEmpty ? p.model : p.name) v\(p.version)" + (from.isEmpty ? "" : " (\(from))")
@@ -233,40 +233,40 @@ final class ProfileService: ObservableObject {
     func marginNote(panel: PanelType) -> String? {
         guard let p = profile else { return nil }
         if isStandard {
-            return "This iPhone has no camera profile of its own yet and uses the standard one, so its readings are "
-                + "approximate: differences under about 3 dE may not be real."
+            return "Dieses iPhone hat noch kein eigenes Kameraprofil und nutzt das Standardprofil, deshalb sind die Messwerte "
+                + "nur ungefähr: Unterschiede unter etwa 3 dE sind evtl. nicht echt. Ein Referenz-Abgleich hilft."
         }
         guard panel != .unknown else {
-            return "The app doesn't know what kind of screen this is, so the readings are approximate. "
-                + "Choose its screen type in Screen settings for accurate readings."
+            return "Die App weiß nicht, welche Art Bildschirm das ist, deshalb sind die Messwerte nur ungefähr. "
+                + "Wähle die Bildschirmart in den Bildschirm-Einstellungen für genauere Messwerte."
         }
         guard let m = p.panel(panel.profileKey), let de = m.deAvg else {
-            return "This iPhone's camera profile hasn't been matched on a \(panel.label) screen yet, so the readings "
-                + "are approximate: differences under about 3 dE may not be real."
+            return "Das Kameraprofil dieses iPhones wurde noch nicht an einem Bildschirm vom Typ \(panel.label) abgeglichen, deshalb sind die Messwerte "
+                + "nur ungefähr: Unterschiede unter etwa 3 dE sind evtl. nicht echt."
         }
         // Typical readings land within about twice the average error; round to half a dE, at least 1.
         let margin = max(1.0, (de * 4).rounded() / 2)
-        return "An iPhone isn't a professional meter. On \(panel.label) screens this one's readings typically land "
-            + "within about " + String(format: margin.truncatingRemainder(dividingBy: 1) == 0 ? "%.0f" : "%.1f", margin)
-            + " dE of one, so smaller differences may not be real."
+        return "Ein iPhone ist kein Profi-Messgerät. Auf Bildschirmen vom Typ \(panel.label) liegen seine Messwerte meist "
+            + "innerhalb von etwa " + String(format: margin.truncatingRemainder(dividingBy: 1) == 0 ? "%.0f" : "%.1f", margin)
+            + " dE eines Profigeräts, kleinere Unterschiede sind also evtl. nicht echt."
     }
 
     /// Short text for the settings and camera screens.
     var summary: String {
         switch status {
-        case .checking: return "Checking for this iPhone's camera profile…"
+        case .checking: return "Kameraprofil für dieses iPhone wird gesucht …"
         case .ready:
-            guard let p = profile else { return "Ready." }
+            guard let p = profile else { return "Bereit." }
             let name = p.name.isEmpty ? p.model : p.name
             if isStandard {
-                return "This iPhone (\(model)) doesn't have its own camera profile yet, so it uses the standard one (\(name)). "
-                    + "Readings are approximate. When a profile for this model is ready, it downloads automatically."
+                return "Dieses iPhone (\(model)) hat noch kein eigenes Kameraprofil und nutzt das Standardprofil (\(name)). "
+                    + "Die Messwerte sind nur ungefähr – der Referenz-Abgleich macht sie genauer."
             }
-            return "\(name), profile v\(p.version)\(isImported ? " (imported)" : "") - accuracy: \(p.accuracyWord)"
+            return "\(name), Profil v\(p.version)\(isImported ? " (importiert)" : "") – Genauigkeit: \(p.accuracyWord)"
         case .unsupported:
-            return "This iPhone (\(model)) isn't supported yet: its camera hasn't been matched to the calibrator. You can still try the demo."
+            return "Dieses iPhone (\(model)) wird noch nicht unterstützt. Du kannst die Demo ausprobieren."
         case .offline(let why): return why
-        case .notConfigured: return "This build has no camera profiles and no profile server (ServerConfig.plist)."
+        case .notConfigured: return "Dieser Build hat keine Kameraprofile und keinen Profilserver (ServerConfig.plist)."
         }
     }
 }

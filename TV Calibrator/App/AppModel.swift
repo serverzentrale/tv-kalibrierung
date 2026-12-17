@@ -42,7 +42,7 @@ final class AppModel: ObservableObject {
 
     func addDemoTV() -> TVRecord {
         let n = tvs.filter { $0.isDemo }.count
-        let tv = TVRecord(name: n == 0 ? "Demo Screen" : "Demo Screen \(n + 1)", brand: .samsung, multipoint: .twenty,
+        let tv = TVRecord(name: n == 0 ? "Demo-Bildschirm" : "Demo-Bildschirm \(n + 1)", brand: .samsung, multipoint: .twenty,
                           colourMenu: .rgbSliders, isDemo: true)
         add(tv)
         return tv
@@ -77,8 +77,8 @@ final class AppModel: ObservableObject {
     /// Why the camera can't measure yet, or nil when it's ready.
     var cameraBlocker: String? {
         guard profiles.profile != nil else { return profiles.summary }
-        if !camera.running { return "Start the camera (Camera setup)." }
-        if camera.dark == nil { return "Measure the camera's darkness once (Camera setup)." }
+        if !camera.running { return "Starte die Kamera (Kamera einrichten)." }
+        if camera.dark == nil { return "Miss einmal den Dunkelwert der Kamera (Kamera einrichten)." }
         return nil
     }
 

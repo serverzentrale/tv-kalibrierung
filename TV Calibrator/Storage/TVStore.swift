@@ -43,14 +43,14 @@ enum GuideStep: String, Codable, CaseIterable, Identifiable {
     static let stepper: [GuideStep] = [.setup, .before, .bright, .dark, .check, .colours, .after]
     var label: String {
         switch self {
-        case .setup: return "Set up"
-        case .before: return "Before"
-        case .bright: return "Bright end"
-        case .dark: return "Dark end"
-        case .check: return "Check"
-        case .colours: return "Colours"
-        case .after: return "After"
-        case .fine: return "Fine-tune"
+        case .setup: return "Einrichten"
+        case .before: return "Vorher"
+        case .bright: return "Helles Ende"
+        case .dark: return "Dunkles Ende"
+        case .check: return "Prüfung"
+        case .colours: return "Farben"
+        case .after: return "Nachher"
+        case .fine: return "Feinabstimmung"
         }
     }
     var next: GuideStep? {
@@ -253,7 +253,7 @@ final class TVStore {
         let e = Export(exported: Date(), app: version, tv: tv, phone: DeviceModel.identifier, profile: profile,
                        guided: guided)
         let safe = tv.name.replacingOccurrences(of: "/", with: "-")
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(safe) - TV Calibrator export.json")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(safe) - TV Kalibrierung Export.json")
         guard let data = try? encoder.encode(e) else { return nil }
         try? data.write(to: url, options: .atomic)
         return url

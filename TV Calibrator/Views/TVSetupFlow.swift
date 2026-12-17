@@ -24,8 +24,8 @@ struct TVSetupFlow: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                Walkthrough(pages: pages, finishTitle: tv == nil ? "Add this screen" : "Save",
-                            section: "Screen details",
+                Walkthrough(pages: pages, finishTitle: tv == nil ? "Bildschirm hinzufügen" : "Sichern",
+                            section: "Details zum Bildschirm",
                             canAdvance: { i in i != 0 || !trimmedName.isEmpty }) {
                     save()
                 }
@@ -35,12 +35,12 @@ struct TVSetupFlow: View {
             .scrollDismissesKeyboard(.interactively)
             .screenBackground()
             .pinnedActionHost()
-            .navigationTitle(tv == nil ? "Add a Screen" : "Screen settings")
+            .navigationTitle(tv == nil ? "Bildschirm hinzufügen" : "Bildschirm-Einstellungen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: { Image(systemName: "xmark") }
-                        .accessibilityLabel("Cancel")
+                        .accessibilityLabel("Abbrechen")
                 }
             }
         }
@@ -51,20 +51,20 @@ struct TVSetupFlow: View {
 
     var pages: [WalkPage] {
         [
-            WalkPage(symbol: "", title: "Which screen is this?",
-                     text: "You can change these details later.",
+            WalkPage(symbol: "", title: "Welcher Bildschirm ist das?",
+                     text: "Du kannst die Angaben später ändern.",
                      extra: AnyView(nameAndBrand)),
-            WalkPage(symbol: "", title: "What kind of screen is it?",
-                     text: "The camera reads each kind differently. The model name or the box usually says.",
+            WalkPage(symbol: "", title: "Welche Art Bildschirm ist es?",
+                     text: "Die Kamera misst jede Art etwas anders. Meist steht es im Modellnamen oder auf der Verpackung.",
                      extra: AnyView(PanelChoice(selection: $panel))),
-            WalkPage(symbol: "", title: "Its white balance menu",
-                     text: "On the TV, open \(brand.whiteBalancePath)",
+            WalkPage(symbol: "", title: "Sein Weißabgleich-Menü",
+                     text: "Öffne am TV: \(brand.whiteBalancePath)",
                      extra: AnyView(VStack(spacing: 12) {
                          WalkArtPanel(height: 130) { WhiteBalanceArt(points: multipoint.artPoints) }
                          MultipointChoice(brand: brand, selection: $multipoint, known: $multipointKnown)
                      })),
-            WalkPage(symbol: "", title: "Its colour menu",
-                     text: "On the TV, open \(brand.colourMenuPath). Which controls can you see?",
+            WalkPage(symbol: "", title: "Sein Farbmenü",
+                     text: "Öffne am TV: \(brand.colourMenuPath). Welche Regler siehst du?",
                      extra: AnyView(VStack(spacing: 12) {
                          WalkArtPanel(height: 130) { ColourMenuArt(menu: colourMenu) }
                          ColourMenuChoice(brand: brand, selection: $colourMenu, known: $colourMenuKnown)
@@ -75,10 +75,10 @@ struct TVSetupFlow: View {
     var nameAndBrand: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Screen name")
+                Text("Name des Bildschirms")
                     .font(.captionBrand)
                     .foregroundStyle(.white)
-                TextField("", text: $name, prompt: Text("e.g. Living room OLED").foregroundStyle(Theme.textSecondary))
+                TextField("", text: $name, prompt: Text("z. B. Wohnzimmer").foregroundStyle(Theme.textSecondary))
                     .font(.brand(16, relativeTo: .body))
                     .foregroundStyle(.white)
                     .textInputAutocapitalization(.words)
@@ -90,7 +90,7 @@ struct TVSetupFlow: View {
                     .overlay(RoundedRectangle(cornerRadius: 14)
                         .stroke(nameFocused ? Theme.tealBright : Theme.hairline, lineWidth: 1))
             }
-            Text("Brand")
+            Text("Marke")
                 .font(.captionBrand)
                 .foregroundStyle(.white)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: 3), spacing: 9) {
@@ -106,7 +106,7 @@ struct TVSetupFlow: View {
                     .accessibilityAddTraits(b == brand ? .isSelected : [])
                 }
             }
-            Text("Choose the name you’ll recognise from the sofa.")
+            Text("Wähl einen Namen, den du vom Sofa aus wiedererkennst.")
                 .font(.captionBrand)
                 .secondaryText()
                 .fixedSize(horizontal: false, vertical: true)
@@ -266,7 +266,7 @@ struct MultipointChoice: View {
         VStack(spacing: 12) {
             ForEach([Multipoint.none, .ten, .twenty]) { m in
                 ChoiceTile(title: title(m), detail: detail(m),
-                           note: m == brand.multipoint ? "Usual for \(brand.label)" : nil,
+                           note: m == brand.multipoint ? "Üblich bei \(brand.label)" : nil,
                            selected: known && selection == m) {
                     Image(systemName: "slider.vertical.3")
                 } action: {
@@ -274,7 +274,7 @@ struct MultipointChoice: View {
                     known = true
                 }
             }
-            ChoiceTile(title: "Not sure: ask me when we get there", selected: !known) {
+            ChoiceTile(title: "Weiß nicht: frag mich, wenn es so weit ist", selected: !known) {
                 Image(systemName: "slider.vertical.3")
             } action: {
                 known = false
@@ -285,15 +285,15 @@ struct MultipointChoice: View {
 
     func title(_ m: Multipoint) -> String {
         switch m {
-        case .none: return "Only 2 points"
-        case .ten: return "10 points"
-        case .twenty: return "20 points"
+        case .none: return "Nur 2 Punkte"
+        case .ten: return "10 Punkte"
+        case .twenty: return "20 Punkte"
         }
     }
 
     func detail(_ m: Multipoint) -> String {
         switch m {
-        case .none: return "Gain and \(brand.offsetName)"
+        case .none: return "Gain und \(brand.offsetName)"
         case .ten: return "10%, 20% … 100%"
         case .twenty: return "5%, 10% … 100%"
         }
@@ -309,7 +309,7 @@ struct ColourMenuChoice: View {
     var body: some View {
         VStack(spacing: 12) {
             ForEach([ColourMenu.hsl, .rgbSliders, .off], id: \.self) { c in
-                ChoiceTile(title: title(c), note: c == brand.colourMenu ? "Usual for \(brand.label)" : nil,
+                ChoiceTile(title: title(c), note: c == brand.colourMenu ? "Üblich bei \(brand.label)" : nil,
                            selected: known && selection == c) {
                     Image(systemName: "slider.horizontal.3")
                 } action: {
@@ -317,7 +317,7 @@ struct ColourMenuChoice: View {
                     known = true
                 }
             }
-            ChoiceTile(title: "Not sure", selected: !known) {
+            ChoiceTile(title: "Weiß nicht", selected: !known) {
                 Image(systemName: "slider.horizontal.3")
             } action: {
                 known = false
@@ -329,8 +329,8 @@ struct ColourMenuChoice: View {
     func title(_ c: ColourMenu) -> String {
         switch c {
         case .hsl: return brand.cmsMenuLabel
-        case .rgbSliders: return "Red / Green / Blue"
-        case .off: return "No colour menu"
+        case .rgbSliders: return "Rot / Grün / Blau"
+        case .off: return "Kein Farbmenü"
         }
     }
 }
@@ -347,10 +347,10 @@ struct MenuQuestionCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(colours ? "First: your TV’s colour menu" : "First: your TV’s white balance menu")
+            Text(colours ? "Zuerst: das Farbmenü deines TVs" : "Zuerst: das Weißabgleich-Menü deines TVs")
                 .stepTitleStyle()
-            Text(colours ? "On the TV, open \(tv.brand.colourMenuPath). Which sliders does each colour have?"
-                 : "On the TV, open \(tv.brand.whiteBalancePath) and look for a 10 or 20 point option. Which does it have?")
+            Text(colours ? "Öffne am TV: \(tv.brand.colourMenuPath). Welche Regler hat jede Farbe?"
+                 : "Öffne am TV: \(tv.brand.whiteBalancePath) und such nach einer Option mit 10 oder 20 Punkten. Welche gibt es?")
                 .font(.bodyBrand)
                 .secondaryText()
                 .lineSpacing(4)
@@ -364,7 +364,7 @@ struct MenuQuestionCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .pinnedAction("Continue", enabled: known) {
+        .pinnedAction("Weiter", enabled: known) {
             var t = tv
             if colours {
                 t.colourMenu = colourMenu

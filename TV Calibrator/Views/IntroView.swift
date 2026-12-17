@@ -26,7 +26,7 @@ struct IntroView: View {
                 .opacity(shown ? 1 : 0)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("TV Calibrator by Slidebean")
+        .accessibilityLabel("TV Kalibrierung")
         .onAppear {
             withAnimation(.easeOut(duration: 0.9)) { shown = true }
         }

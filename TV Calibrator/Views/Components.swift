@@ -7,7 +7,7 @@ import SwiftUI
 
 // MARK: - Score tile
 
-/// A result tile. dE scores (`digits` 1) show a word ("Very good", green "Invisible") with the dE beside it
+/// A result tile. dE scores (`digits` 1) show a word ("Sehr gut", green "Invisible") with the dE beside it
 /// and "was 4.8" at the top right; other numbers (gamma, HDR brightness) show the number big with
 /// "target 2.40 · was 2.18" beside it.
 struct ScoreTile: View {
@@ -15,7 +15,7 @@ struct ScoreTile: View {
     let value: Double?
     var was: Double?
     var digits = 1
-    /// dE tiles: replaces the score word. Number tiles: the line beside the number ("target 2.40").
+    /// dE tiles: replaces the score word. Number tiles: the line beside the number ("Ziel 2,40").
     var caption: String?
     /// Number tiles: appended to the number and to "was", e.g. "%".
     var unit = ""
@@ -25,14 +25,14 @@ struct ScoreTile: View {
     /// an iPhone isn't a professional meter.
     var kind: Kind = .grey
 
-    /// Upper limits for Perfect, Excellent, Very good and Good; above the last is "Noticeably off".
+    /// Upper limits for Perfect, Excellent, Very good and Good; above the last is "Sichtbar daneben".
     static func bands(_ kind: Kind) -> [Double] { kind == .grey ? [1, 2, 4, 7] : [1, 3, 6, 10] }
 
     /// The word for a dE.
     static func word(_ de: Double?, kind: Kind = .grey) -> String {
         guard let de, de.isFinite else { return "–" }
         let b = bands(kind)
-        return de < b[0] ? "Perfect" : de < b[1] ? "Excellent" : de < b[2] ? "Very good" : de < b[3] ? "Good" : "Noticeably off"
+        return de < b[0] ? "Perfekt" : de < b[1] ? "Ausgezeichnet" : de < b[2] ? "Sehr gut" : de < b[3] ? "Gut" : "Sichtbar daneben"
     }
 
     /// Green up to Excellent for greys and Very good for colours, white for Good, orange beyond.
@@ -63,7 +63,7 @@ struct ScoreTile: View {
                 .secondaryText()
                 .frame(maxWidth: .infinity, alignment: .leading)
             if hasWas {
-                Text("was \(fmt(was, digits))")
+                Text("vorher \(fmt(was, digits))")
                     .font(.small)
                     .secondaryText()
             }
@@ -86,7 +86,7 @@ struct ScoreTile: View {
     private var detail: String {
         var parts: [String] = []
         if let caption { parts.append(caption) }
-        if hasWas { parts.append("was " + fmt(was, digits) + unit) }
+        if hasWas { parts.append("vorher " + fmt(was, digits) + unit) }
         return parts.joined(separator: " · ")
     }
 
@@ -161,7 +161,7 @@ struct BalanceBar: View {
             track
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label): \(reading)\(onTarget ? ", on target" : "")")
+        .accessibilityLabel("\(label): \(reading)\(onTarget ? ", im Ziel" : "")")
     }
 
     private var track: some View {
@@ -198,11 +198,11 @@ struct BalanceBar: View {
 struct BalanceScaleLabels: View {
     var body: some View {
         HStack {
-            Text("Too little").secondaryText()
+            Text("Zu wenig").secondaryText()
             Spacer()
-            Text("On target").foregroundStyle(Theme.green)
+            Text("Im Ziel").foregroundStyle(Theme.green)
             Spacer()
-            Text("Too much").secondaryText()
+            Text("Zu viel").secondaryText()
         }
         .font(.tiny)
         .accessibilityHidden(true)
@@ -344,7 +344,7 @@ struct WhiteTarget: View {
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(ok ? "White is on target" : "White is off target")
+        .accessibilityLabel(ok ? "Weiß ist im Ziel" : "Weiß ist nicht im Ziel")
     }
 }
 
@@ -499,12 +499,12 @@ struct GamutChart: View {
     }
 
     private var accessibilitySummary: String {
-        guard !dots.isEmpty else { return "Colour chart" }
+        guard !dots.isEmpty else { return "Farbdiagramm" }
         let ok = dots.filter { $0.onTarget }.count
         if dots.count == 1, let d = dots.first {
-            return "Colour chart: \(d.id.capitalized) is \(d.onTarget ? "on target" : "off target")"
+            return "Farbdiagramm: \(colourName(d.id)) ist \(d.onTarget ? "im Ziel" : "nicht im Ziel")"
         }
-        return "Colour chart: \(ok) of \(dots.count) colours on target"
+        return "Farbdiagramm: \(ok) von \(dots.count) Farben im Ziel"
     }
 
     static func dots(_ rep: Report) -> [Dot] {
@@ -586,7 +586,7 @@ struct GreyBalanceChart: View {
         }
         .chartLegend(.hidden)
         .frame(height: 160)
-        .accessibilityLabel("Greyscale chart: red, green and blue against the target line")
+        .accessibilityLabel("Graustufen-Diagramm: Rot, Grün und Blau gegen die Ziellinie")
     }
 }
 
@@ -600,17 +600,17 @@ struct ResultScores: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ScoreTile(label: "Greyscale", value: Analysis.greyAverage(report, hdr: hdr),
+            ScoreTile(label: "Graustufen", value: Analysis.greyAverage(report, hdr: hdr),
                       was: before.map { Analysis.greyAverage($0, hdr: hdr) })
             if !report.colours.isEmpty {
-                ScoreTile(label: "Colours", value: Analysis.colourAverage(report),
+                ScoreTile(label: "Farben", value: Analysis.colourAverage(report),
                           was: before.flatMap { b -> Double? in b.colours.isEmpty ? nil : Analysis.colourAverage(b) },
                           kind: .colour)
             }
             // HDR brightness isn't scored: no step adjusts it, and TVs differ in how bright they show HDR.
             if !hdr {
                 ScoreTile(label: "Gamma", value: Analysis.gamma(report),
-                          was: before.flatMap { Analysis.gamma($0) }, digits: 2, caption: "target 2.40")
+                          was: before.flatMap { Analysis.gamma($0) }, digits: 2, caption: "Ziel 2,40")
             }
         }
     }
@@ -641,15 +641,15 @@ struct ResultCharts: View {
 
     private var greyTitle: String {
         let lv = report.greys.filter { hdr || $0.level >= 0.099 }.map { $0.level * 100 }
-        guard let lo = lv.min(), let hi = lv.max() else { return "Greyscale" }
-        return "Greyscale · \(Int(lo.rounded()))\u{2013}\(Int(hi.rounded()))%"
+        guard let lo = lv.min(), let hi = lv.max() else { return "Graustufen" }
+        return "Graustufen · \(Int(lo.rounded()))\u{2013}\(Int(hi.rounded())) %"
     }
 
     private var colourTitle: String {
         let total = report.colours.count
         let ok = report.colours.filter { $0.de < 3 }.count
-        if ok == total { return total == 6 ? "Colours · all six on target" : "Colours · all on target" }
-        return "Colours · \(ok) of \(total) on target"
+        if ok == total { return total == 6 ? "Farben · alle sechs im Ziel" : "Farben · alle im Ziel" }
+        return "Farben · \(ok) von \(total) im Ziel"
     }
 
     var body: some View {
@@ -660,7 +660,7 @@ struct ResultCharts: View {
                         .font(.bodyStrong)
                         .foregroundStyle(.white)
                     GreyBalanceChart(report: report, before: before, hdr: hdr)
-                    Text(before != nil ? "Before faded · after solid · flat target line" : "Flat line is the target")
+                    Text(before != nil ? "Vorher blass · nachher kräftig · flache Ziellinie" : "Die flache Linie ist das Ziel")
                         .font(.small)
                         .secondaryText()
                 }
@@ -674,7 +674,7 @@ struct ResultCharts: View {
                                before: before.map { GamutChart.dots($0) } ?? [])
                         .frame(maxWidth: 340)
                         .frame(maxWidth: .infinity)
-                    Text(before != nil ? "Rings: target · hollow: before · dots: after" : "Rings: target · dots: your TV")
+                    Text(before != nil ? "Ringe: Ziel · hohl: vorher · Punkte: nachher" : "Ringe: Ziel · Punkte: dein TV")
                         .font(.small)
                         .secondaryText()
                 }
@@ -692,7 +692,7 @@ struct ReportSummary: View {
     var margin: PanelType? = nil
 
     /// The dE explanation under the score tiles.
-    static let deExplainer = "How far off (dE): under 1 is perfect. Greys under 2 and colours under 3 are excellent; TVs rarely match every colour exactly."
+    static let deExplainer = "Abweichung (dE): unter 1 ist perfekt. Grautöne unter 2 und Farben unter 3 sind ausgezeichnet; TVs treffen selten jede Farbe exakt."
 
     @EnvironmentObject var app: AppModel
 

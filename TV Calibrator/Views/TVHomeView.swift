@@ -47,8 +47,8 @@ struct TVHomeView: View {
     }
 
     private var mainTitle: String {
-        if done == 0 { return "Start with \(mode.label)" }
-        return calibrated ? "View \(mode.label) results" : "Continue \(mode.label)"
+        if done == 0 { return "Mit \(mode.label) beginnen" }
+        return calibrated ? "\(mode.label)-Ergebnis ansehen" : "\(mode.label) fortsetzen"
     }
 
     var body: some View {
@@ -68,7 +68,7 @@ struct TVHomeView: View {
                 }
                 ModeSelector(tv: tv, mode: mode) { m in choose(m) }
                 if done > 0 && !calibrated {
-                    // The bar opens "Jump to a step" (the step navigator).
+                    // The bar opens "Zu einem Schritt springen" (the step navigator).
                     StepBar(guided: guided)
                         .allowsHitTesting(false)
                         .overlay {
@@ -76,7 +76,7 @@ struct TVHomeView: View {
                                 Color.clear.contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("Jump to a step")
+                            .accessibilityLabel("Zu einem Schritt springen")
                         }
                         .padding(.top, 4)
                 }
@@ -121,8 +121,8 @@ struct TVHomeView: View {
                 openAfterNavigating = true
             }
         }
-        .confirmationDialog("Delete \(tv.name)?", isPresented: $deleting, titleVisibility: .visible) {
-            Button("Delete the screen and its history", role: .destructive) {
+        .confirmationDialog("\(tv.name) löschen?", isPresented: $deleting, titleVisibility: .visible) {
+            Button("Bildschirm und Verlauf löschen", role: .destructive) {
                 let doomed = tv
                 guided.stopLive()
                 dismiss()
@@ -133,7 +133,7 @@ struct TVHomeView: View {
                 }
             }
         } message: {
-            Text("Its measurements and calibration progress are removed from this iPhone.")
+            Text("Messungen und Kalibrierfortschritt werden von diesem iPhone entfernt.")
         }
         .onChange(of: mode) { _, m in
             UserDefaults.standard.set(m.rawValue, forKey: "mode-\(tvID.uuidString)")
@@ -155,17 +155,17 @@ struct TVHomeView: View {
     /// The screen's menu, in the navigation bar: its settings, its history, delete.
     private var screenMenu: some View {
         Menu {
-            Button { editing = true } label: { Label("Screen settings", systemImage: "pencil") }
+            Button { editing = true } label: { Label("Bildschirm-Einstellungen", systemImage: "pencil") }
             Button {
                 export = app.store.export(tv, profile: app.profiles.profile).map { ExportItem(url: $0) }
-            } label: { Label("Export history", systemImage: "square.and.arrow.up") }
+            } label: { Label("Verlauf exportieren", systemImage: "square.and.arrow.up") }
             Divider()
-            Button(role: .destructive) { deleting = true } label: { Label("Delete this screen", systemImage: "trash") }
+            Button(role: .destructive) { deleting = true } label: { Label("Diesen Bildschirm löschen", systemImage: "trash") }
         } label: {
             Image(systemName: "ellipsis.circle")
                 .foregroundStyle(Theme.tealBright)
         }
-        .accessibilityLabel("Screen options")
+        .accessibilityLabel("Bildschirm-Optionen")
     }
 
     private var demoNote: some View {
@@ -173,7 +173,7 @@ struct TVHomeView: View {
             Image(systemName: "sparkles")
                 .font(.system(size: 15))
                 .foregroundStyle(Theme.tealBright)
-            Text("Demo: simulated readings. The on-screen buttons stand in for the TV's remote.")
+            Text("Demo: simulierte Messwerte. Die Tasten auf dem Display ersetzen die Fernbedienung.")
                 .font(.captionBrand)
                 .secondaryText()
                 .fixedSize(horizontal: false, vertical: true)
@@ -205,7 +205,7 @@ private struct ScreenReportCard: View {
     var body: some View {
         ReportPanel {
             HStack(alignment: .center, spacing: 8) {
-                Text(finished ? "CALIBRATED" : "STARTING POINT")
+                Text(finished ? "KALIBRIERT" : "AUSGANGSZUSTAND")
                     .font(.badge)
                     .tracking(0.8)
                     .foregroundStyle(finished ? Theme.green : Theme.accent)
@@ -220,7 +220,7 @@ private struct ScreenReportCard: View {
             ReportHero(report: report, before: before, hdr: hdr, margin: margin)
             Button(action: open) {
                 HStack(spacing: 6) {
-                    Text(finished ? "Full results" : "See the starting point")
+                    Text(finished ? "Alle Ergebnisse" : "Ausgangszustand ansehen")
                     Image(systemName: "chevron.right")
                         .font(.system(size: 11, weight: .semibold))
                 }
@@ -268,7 +268,7 @@ struct ModeSelector: View {
                     .font(.system(size: 18))
                     .foregroundStyle(calibrated ? Theme.green : selected ? m.tint : Theme.textSecondary)
             }
-            Text(done == 0 ? "Not started" : calibrated ? "Calibrated" : "\(done) of \(total) steps")
+            Text(done == 0 ? "Nicht begonnen" : calibrated ? "Kalibriert" : "\(done) von \(total) Schritten")
                 .font(.bodyStrong)
                 .foregroundStyle(calibrated ? Theme.green : Color.white)
                 .lineLimit(1)
@@ -291,10 +291,10 @@ struct ModeSelector: View {
     /// HDR10+ and Dolby Vision: USB files, after SDR and HDR10.
     var advanced: some View {
         HStack(spacing: 8) {
-            Text("Advanced")
+            Text("Fortgeschritten")
                 .font(.captionStrong)
                 .foregroundStyle(.white)
-            Text("USB files")
+            Text("USB-Dateien")
                 .font(.small)
                 .secondaryText()
             Spacer(minLength: 8)
@@ -337,7 +337,7 @@ private struct AdvancedFormatSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     ModeBadge(mode: mode)
-                    Text("\(mode.label) needs a USB drive")
+                    Text("\(mode.label) braucht einen USB-Stick")
                         .stepTitleStyle()
                     WalkArtPanel(height: 120) {
                         HStack(spacing: 18) {
@@ -355,7 +355,7 @@ private struct AdvancedFormatSheet: View {
                         .foregroundStyle(Theme.tealBright)
                         .accessibilityHidden(true)
                     }
-                    Text("YouTube can't play \(mode.label): download the pattern files, copy them to a USB drive and play them on the TV. Do SDR and HDR10 first; this builds on those settings.")
+                    Text("YouTube kann kein \(mode.label) abspielen: Lade die Testbild-Dateien herunter, kopier sie auf einen USB-Stick und spiel sie am TV ab. Mach zuerst SDR und HDR10; das baut auf diesen Einstellungen auf.")
                         .font(.bodyBrand)
                         .secondaryText()
                         .lineSpacing(4)
@@ -367,28 +367,28 @@ private struct AdvancedFormatSheet: View {
             .screenBackground()
             .bottomAction {
                 VStack(spacing: 10) {
-                    Button("Calibrate \(mode.label) anyway") {
+                    Button("\(mode.label) trotzdem kalibrieren") {
                         confirm()
                         dismiss()
                     }
                     .buttonStyle(PrimaryButtonStyle())
-                    Button("Not now") { dismiss() }
+                    Button("Nicht jetzt") { dismiss() }
                         .buttonStyle(SecondaryButtonStyle())
                 }
             }
-            .navigationTitle("Advanced formats")
+            .navigationTitle("Fortgeschrittene Formate")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: { Image(systemName: "xmark") }
-                        .accessibilityLabel("Close")
+                        .accessibilityLabel("Schließen")
                 }
             }
         }
     }
 }
 
-/// "Jump to a step": the seven steps with Done / Current / Upcoming; pick one and go there.
+/// "Zu einem Schritt springen": the seven steps with Done / Current / Upcoming; pick one and go there.
 struct StepNavigatorSheet: View {
     @ObservedObject var guided: GuidedController
     let screenName: String
@@ -424,19 +424,19 @@ struct StepNavigatorSheet: View {
             }
             .screenBackground()
             .bottomAction {
-                Button("Go to \(target.label.lowercased())") {
+                Button("Gehe zu: \(target.label)") {
                     guided.go(target)
                     open()
                     dismiss()
                 }
                 .buttonStyle(PrimaryButtonStyle())
             }
-            .navigationTitle("Jump to a step")
+            .navigationTitle("Zu einem Schritt springen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: { Image(systemName: "xmark") }
-                        .accessibilityLabel("Close")
+                        .accessibilityLabel("Schließen")
                 }
             }
         }
@@ -446,7 +446,7 @@ struct StepNavigatorSheet: View {
         let done = guided.progress.done.contains(step)
         let isCurrent = step == currentStep
         let isTarget = step == target
-        let status = isCurrent ? "Current" : done ? "Done" : "Upcoming"
+        let status = isCurrent ? "Aktuell" : done ? "Erledigt" : "Als Nächstes"
         return Button { picked = step } label: {
             HStack(spacing: 14) {
                 Text(done && !isTarget ? "✓" : "\(i + 1)")

@@ -23,20 +23,20 @@ struct ResultsView: View {
     @State private var shareImage: Image?
 
     private var headline: String {
-        guard let before else { return "Your picture, measured." }
+        guard let before else { return "Dein Bild, gemessen." }
         let now = Analysis.greyAverage(report, hdr: hdr), was = Analysis.greyAverage(before, hdr: hdr)
-        if now.isFinite, was.isFinite, now > was + 0.3 { return "Not quite there yet." }
-        return "A more natural picture."
+        if now.isFinite, was.isFinite, now > was + 0.3 { return "Noch nicht ganz am Ziel." }
+        return "Ein natürlicheres Bild."
     }
 
-    private var shareTitle: String { tvName + " · calibration results" }
+    private var shareTitle: String { tvName + " · Kalibrierergebnis" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             // The report: the headline, each score on its gauge, the white point and the colours.
             ReportPanel {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(before != nil ? "BEFORE \u{2192} AFTER" : "MEASURED")
+                    Text(before != nil ? "VORHER \u{2192} NACHHER" : "GEMESSEN")
                         .font(.badge)
                         .tracking(0.8)
                         .foregroundStyle(Theme.accent)
@@ -62,7 +62,7 @@ struct ResultsView: View {
                 NavigationLink {
                     ResultsChartsView(report: report, before: before, hdr: hdr, mode: mode, tvName: tvName)
                 } label: {
-                    Label("Grey by grey", systemImage: "chart.xyaxis.line")
+                    Label("Grau für Grau", systemImage: "chart.xyaxis.line")
                 }
                 .buttonStyle(LinkButtonStyle(font: .callout14))
                 Spacer(minLength: 8)
@@ -82,7 +82,7 @@ struct ResultsView: View {
     private var shareLabel: some View {
         HStack(spacing: 6) {
             Image(systemName: "square.and.arrow.up")
-            Text("Share")
+            Text("Teilen")
         }
     }
 
@@ -140,7 +140,7 @@ struct ResultsChartsView: View {
             .padding(.vertical, 12)
         }
         .screenBackground()
-        .navigationTitle("Grey by grey")
+        .navigationTitle("Grau für Grau")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -166,7 +166,7 @@ struct ShareSummaryCard: View {
                     .resizable()
                     .scaledToFit()
                     .frame(height: 22)
-                Text("TV Calibrator")
+                Text("TV Kalibrierung")
                     .font(.bodyStrong)
                     .foregroundStyle(.white)
                 Spacer(minLength: 8)
@@ -179,18 +179,18 @@ struct ShareSummaryCard: View {
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                Text((before != nil ? "Before \u{2192} after · " : "Measured · ") + date.formatted(date: .long, time: .omitted))
+                Text((before != nil ? "Vorher \u{2192} nachher · " : "Gemessen · ") + date.formatted(date: .long, time: .omitted))
                     .font(.captionBrand)
                     .secondaryText()
             }
             ReportHero(report: report, before: before, hdr: hdr, margin: margin, animated: false)
             Spacer(minLength: 0)
             HStack(alignment: .firstTextBaseline) {
-                Text("by Slidebean")
+                Text("basiert auf TV Calibrator by Slidebean")
                     .font(.callout14)
                     .foregroundStyle(Theme.accent)
                 Spacer(minLength: 8)
-                Text("Measured with iPhone")
+                Text("Gemessen mit dem iPhone")
                     .font(.tiny)
                     .secondaryText()
             }

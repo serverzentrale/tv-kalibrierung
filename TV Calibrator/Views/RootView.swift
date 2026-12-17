@@ -23,7 +23,7 @@ struct RootView: View {
                         if let tv = app.tvs.first(where: { $0.id == id }) {
                             TVHomeView(app: app, tv: tv)
                         } else {
-                            Text("This screen was removed.")
+                            Text("Dieser Bildschirm wurde entfernt.")
                                 .font(.bodyBrand)
                                 .secondaryText()
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -63,10 +63,10 @@ struct TVListView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     // The headline is for a first visit; with screens saved, they come first.
                     if app.tvs.isEmpty {
-                        Text("See it the way\nit was made.")
+                        Text("Sieh es so,\nwie es gemacht wurde.")
                             .displayStyle()
                             .fixedSize(horizontal: false, vertical: true)
-                        Text("Calibrate your TV’s picture with your iPhone as the meter.")
+                        Text("Kalibriere das Bild deines TVs mit dem iPhone als Messgerät.")
                             .font(.bodyBrand)
                             .secondaryText()
                             .fixedSize(horizontal: false, vertical: true)
@@ -76,11 +76,11 @@ struct TVListView: View {
                         .buttonStyle(.plain)
 
                     HStack {
-                        Text("Your screens")
+                        Text("Deine Bildschirme")
                             .font(.section)
                             .foregroundStyle(.white)
                         Spacer(minLength: 8)
-                        Button("Manage Screens") { managing = true }
+                        Button("Bildschirme verwalten") { managing = true }
                             .buttonStyle(LinkButtonStyle(font: .captionStrong))
                     }
 
@@ -91,14 +91,14 @@ struct TVListView: View {
                         Button { path.append(.tv(tv.id)) } label: { TVCard(tv: tv) }
                             .buttonStyle(.plain)
                             .contextMenu {
-                                Button(role: .destructive) { doomed = tv } label: { Label("Delete", systemImage: "trash") }
+                                Button(role: .destructive) { doomed = tv } label: { Label("Löschen", systemImage: "trash") }
                             }
                     }
 
-                    Button("Add a Screen") { adding = true }
+                    Button("Bildschirm hinzufügen") { adding = true }
                         .buttonStyle(PrimaryButtonStyle())
                     if !app.tvs.contains(where: { $0.isDemo }) {
-                        Button("Try the demo, no screen needed") {
+                        Button("Demo ausprobieren, ohne Bildschirm") {
                             let tv = app.addDemoTV()
                             path.append(.tv(tv.id))
                         }
@@ -107,22 +107,22 @@ struct TVListView: View {
 
                     Group {
                         Button { welcoming = true } label: {
-                            ToolTile(symbol: "play.rectangle", title: "How it works",
-                                     text: links.links.explainerURL == nil ? "What you need, how it works" : "The video, and what you need")
+                            ToolTile(symbol: "play.rectangle", title: "So funktioniert es",
+                                     text: links.links.explainerURL == nil ? "Was du brauchst, wie es funktioniert" : "Das Video und was du brauchst")
                         }
                         Button { path.append(.reference) } label: {
                             ToolTile(symbol: "ipad.and.iphone", title: "Referenz-Abgleich",
                                      text: reference.correction == nil ? "Kamera mit dem iPad abgleichen" : "Abgleich aktiv · neu messen")
                         }
                         Button { path.append(.live) } label: {
-                            ToolTile(symbol: "viewfinder", title: "Read any colour on screen", text: "Live meter")
+                            ToolTile(symbol: "viewfinder", title: "Beliebige Farbe am Bildschirm messen", text: "Live-Messgerät")
                         }
                         Button { path.append(.settings) } label: {
-                            ToolTile(symbol: "switch.2", title: "Settings", text: "Camera profile, videos", boxed: false)
+                            ToolTile(symbol: "switch.2", title: "Einstellungen", text: "Kameraprofil, Videos", boxed: false)
                         }
                         if AppModel.isLabBuild {
                             Button { path.append(.lab) } label: {
-                                ToolTile(symbol: "flask", title: "Lab mode", text: "Train a camera profile", boxed: false)
+                                ToolTile(symbol: "flask", title: "Labormodus", text: "Kameraprofil trainieren", boxed: false)
                             }
                         }
                     }
@@ -134,7 +134,7 @@ struct TVListView: View {
             .padding(.bottom, 20)
         }
         .screenBackground()
-        .navigationTitle("TV Calibrator")
+        .navigationTitle("TV Kalibrierung")
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $adding) {
             TVSetupFlow(tv: nil) { tv in path.append(.tv(tv.id)) }
@@ -161,7 +161,7 @@ private struct HomeNavigationBar: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            Text("TV Calibrator")
+            Text("TV Kalibrierung")
                 .font(.headlineBrand)
                 .foregroundStyle(.white)
                 .accessibilityAddTraits(.isHeader)
@@ -174,7 +174,7 @@ private struct HomeNavigationBar: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Settings")
+            .accessibilityLabel("Einstellungen")
         }
         .frame(height: 48)
     }
@@ -192,7 +192,7 @@ private struct EmptyScreensCard: View {
             if let video {
                 VideoPreview(url: video, compact: true)
             } else {
-                Button("New to this? See how it works", action: howItWorks)
+                Button("Neu hier? So funktioniert es", action: howItWorks)
                     .buttonStyle(LinkButtonStyle(font: .captionStrong))
             }
         }
@@ -217,7 +217,7 @@ private struct PlacementPanel: View {
                     .overlay(RoundedRectangle(cornerRadius: 1).fill(Self.patchGrey).frame(width: 76 * s, height: 18))
                     .frame(width: 228 * s, height: 36)
                     .offset(x: 28 * s, y: 20)
-                Text("15–30 cm · facing the centre")
+                Text("15–30 cm · auf die Mitte gerichtet")
                     .font(.tiny)
                     .secondaryText()
                     .lineLimit(1)
@@ -245,7 +245,7 @@ private struct PlacementPanel: View {
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18))
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Put the iPhone on a stand 15 to 30 centimetres from the TV, facing the centre of the screen")
+        .accessibilityLabel("Stell das iPhone in eine Halterung, 15 bis 30 Zentimeter vor dem TV, auf die Mitte des Bildschirms gerichtet")
     }
 }
 
@@ -262,7 +262,7 @@ struct TVCard: View {
                     Text(tv.name)
                         .font(.bodyStrong)
                         .foregroundStyle(.white)
-                    Text(tv.isDemo ? "Demo: simulated readings" : tv.brand.label)
+                    Text(tv.isDemo ? "Demo: simulierte Messwerte" : tv.brand.label)
                         .font(.captionBrand)
                         .secondaryText()
                 }
@@ -331,7 +331,7 @@ private struct FormatChip: View {
         .background(RoundedRectangle(cornerRadius: 6).fill(stage == .done ? mode.tint : Color.clear))
         .overlay(RoundedRectangle(cornerRadius: 6)
             .stroke(stage == .done ? Color.clear : stage == .started ? mode.tint.opacity(0.7) : Theme.hairline, lineWidth: 1))
-        .accessibilityLabel("\(mode.label): \(stage == .done ? "calibrated" : stage == .started ? "started" : "not started")")
+        .accessibilityLabel("\(mode.label): \(stage == .done ? "kalibriert" : stage == .started ? "begonnen" : "nicht begonnen")")
     }
 }
 
@@ -416,7 +416,7 @@ private struct CameraStatusContent: View {
                     Text(title)
                         .font(.captionStrong)
                         .foregroundStyle(colour)
-                    Text(phase == .standard ? "Readings approximate" : "iPhone camera")
+                    Text(phase == .standard ? "Messwerte ungefähr" : "iPhone-Kamera")
                         .font(.small)
                         .secondaryText()
                         .lineLimit(1)
@@ -475,23 +475,23 @@ private struct CameraStatusContent: View {
 
     private var title: String {
         switch phase {
-        case .checking: return "Checking this iPhone"
-        case .unavailable: return "Camera not available"
-        case .setUp: return "Set up the camera"
-        case .darkness: return "Measure the darkness"
-        case .standard: return "Standard profile"
-        case .ready: return "Ready to measure"
+        case .checking: return "Dieses iPhone wird geprüft"
+        case .unavailable: return "Kamera nicht verfügbar"
+        case .setUp: return "Kamera einrichten"
+        case .darkness: return "Dunkelwert messen"
+        case .standard: return "Standardprofil"
+        case .ready: return "Bereit zum Messen"
         }
     }
 
     private var detail: String {
         switch phase {
-        case .checking: return "Finding the right camera profile."
+        case .checking: return "Passendes Kameraprofil wird gesucht."
         case .unavailable: return profiles.summary
-        case .setUp: return "A minute, before your first reading."
-        case .darkness: return "Cover the camera to set its baseline."
-        case .standard: return "Readings approximate. You can still get started."
-        case .ready: return "Camera set up. Place your phone on its stand."
+        case .setUp: return "Eine Minute, vor deiner ersten Messung."
+        case .darkness: return "Deck die Kamera ab, um ihren Nullwert zu messen."
+        case .standard: return "Messwerte nur ungefähr. Du kannst trotzdem loslegen."
+        case .ready: return "Kamera eingerichtet. Stell dein iPhone in die Halterung."
         }
     }
 }
@@ -513,12 +513,12 @@ struct ManageScreensView: View {
                     ManagedScreenRow(tv: tv, detail: detail(tv), onEdit: { editing = tv }, onDelete: { doomed = tv })
                         .manageRow(top: 6, bottom: 6)
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            Button(role: .destructive) { doomed = tv } label: { Label("Delete", systemImage: "trash") }
+                            Button(role: .destructive) { doomed = tv } label: { Label("Löschen", systemImage: "trash") }
                                 .tint(Theme.red)
                         }
                 }
 
-                Button("Add a Screen") { adding = true }
+                Button("Bildschirm hinzufügen") { adding = true }
                     .buttonStyle(SecondaryButtonStyle())
                     .manageRow(top: 6, bottom: 6)
 
@@ -527,21 +527,21 @@ struct ManageScreensView: View {
             .screenBackground()
             .overlay {
                 if app.tvs.isEmpty {
-                    Text("No screens yet.")
+                    Text("Noch keine Bildschirme.")
                         .font(.bodyBrand)
                         .secondaryText()
                 }
             }
-            .navigationTitle("Manage Screens")
+            .navigationTitle("Bildschirme verwalten")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button { dismiss() } label: { Image(systemName: "xmark") }
-                        .accessibilityLabel("Close")
+                        .accessibilityLabel("Schließen")
                 }
             }
             .bottomAction {
-                Button("Done") { dismiss() }
+                Button("Fertig") { dismiss() }
                     .buttonStyle(SecondaryButtonStyle())
             }
             .sheet(item: $editing) { tv in
@@ -561,11 +561,11 @@ struct ManageScreensView: View {
         let calibrated = counts.filter { $0.1 >= full }.map { $0.0.label }
         let progress: String
         if !calibrated.isEmpty {
-            progress = calibrated.joined(separator: ", ") + " calibrated"
+            progress = calibrated.joined(separator: ", ") + " kalibriert"
         } else if let started = counts.first(where: { $0.1 > 0 }) {
-            progress = started.0.label + " in progress"
+            progress = started.0.label + " in Arbeit"
         } else {
-            progress = "Not started"
+            progress = "Nicht begonnen"
         }
         return (tv.isDemo ? "Demo" : tv.brand.label) + " · " + progress
     }
@@ -599,7 +599,7 @@ private struct ManagedScreenRow: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
-                .accessibilityLabel("Edit \(tv.name)")
+                .accessibilityLabel("\(tv.name) bearbeiten")
             }
             Button(action: onDelete) {
                 Image(systemName: "trash")
@@ -609,7 +609,7 @@ private struct ManagedScreenRow: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
-            .accessibilityLabel("Delete \(tv.name)")
+            .accessibilityLabel("\(tv.name) löschen")
         }
         .padding(.leading, 16)
         .padding(.trailing, 6)
@@ -630,16 +630,16 @@ private extension View {
 
     /// "Delete Living room OLED?" with Cancel and Delete, shown while `doomed` holds a screen.
     func deleteScreenAlert(_ doomed: Binding<TVRecord?>, delete: @escaping (TVRecord) -> Void) -> some View {
-        alert("Delete \(doomed.wrappedValue?.name ?? "this screen")?",
+        alert("\(doomed.wrappedValue?.name ?? "Diesen Bildschirm") löschen?",
               isPresented: Binding(get: { doomed.wrappedValue != nil }, set: { if !$0 { doomed.wrappedValue = nil } }),
               presenting: doomed.wrappedValue) { tv in
-            Button("Cancel", role: .cancel) { doomed.wrappedValue = nil }
+            Button("Abbrechen", role: .cancel) { doomed.wrappedValue = nil }
             Button("Delete", role: .destructive) {
                 delete(tv)
                 doomed.wrappedValue = nil
             }
         } message: { _ in
-            Text("Delete the screen and its history. Its measurements and calibration progress are removed from this iPhone.")
+            Text("Löscht den Bildschirm und seinen Verlauf. Messungen und Kalibrierfortschritt werden von diesem iPhone entfernt.")
         }
     }
 }

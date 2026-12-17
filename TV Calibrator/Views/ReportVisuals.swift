@@ -98,7 +98,7 @@ struct DeGauge: View {
     }
 }
 
-/// "Greyscale" and "4.8 → 1.2 dE", the word for it ("Excellent") in its colour, and the gauge.
+/// "Graustufen" and "4.8 → 1.2 dE", the word for it ("Excellent") in its colour, and the gauge.
 struct ScoreGaugeRow: View {
     let label: String
     let value: Double?
@@ -145,7 +145,7 @@ private struct GaugeLegend: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Text("Off")
+            Text("Daneben")
             Spacer(minLength: 4)
             if hasBefore {
                 Circle()
@@ -159,7 +159,7 @@ private struct GaugeLegend: View {
                 Text("after")
                 Spacer(minLength: 4)
             }
-            Text("Perfect")
+            Text("Perfekt")
         }
         .font(.micro)
         .secondaryText()
@@ -190,16 +190,16 @@ struct ReportHero: View {
 
     private var coloursCaption: String {
         let ok = report.colours.filter { $0.de < 3 }.count
-        return "\(ok) of \(report.colours.count) colours on target"
+        return "\(ok) von \(report.colours.count) Farben im Ziel"
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            ScoreGaugeRow(label: "Greyscale", value: Analysis.greyAverage(report, hdr: hdr),
+            ScoreGaugeRow(label: "Graustufen", value: Analysis.greyAverage(report, hdr: hdr),
                           was: before.map { Analysis.greyAverage($0, hdr: hdr) },
                           kind: .grey, margin: margin, animated: animated)
             if !report.colours.isEmpty {
-                ScoreGaugeRow(label: "Colours", value: Analysis.colourAverage(report), was: colourWas,
+                ScoreGaugeRow(label: "Farben", value: Analysis.colourAverage(report), was: colourWas,
                               kind: .colour, margin: margin, animated: animated)
             }
             GaugeLegend(hasBefore: before != nil)
@@ -211,7 +211,7 @@ struct ReportHero: View {
                     Text(fmt(gamma, 2))
                         .foregroundStyle(.white)
                         .monospacedDigit()
-                    Text("· target 2.40")
+                    Text("· Ziel 2,40")
                         .secondaryText()
                 }
                 .font(.small)
@@ -229,7 +229,7 @@ struct ReportHero: View {
                         WhiteTarget(uv: Self.uv(w), d65: ColourMath.upvp(ColourMath.d65), ok: w.de < 2,
                                     was: Self.brightest(before).map { Self.uv($0) })
                             .frame(maxWidth: 132)
-                        Text("White point")
+                        Text("Weißpunkt")
                             .font(.tiny)
                             .secondaryText()
                     }
@@ -263,7 +263,7 @@ struct ReportPanel<Content: View>: View {
     }
 }
 
-/// "What the numbers mean": closed by default, so the explanation is there without being in the way.
+/// "Was die Zahlen bedeuten": closed by default, so the explanation is there without being in the way.
 struct ScoreInfo: View {
     /// The kind of screen, for the iPhone's margin of error; nil leaves it out (the demo).
     var margin: PanelType? = nil
@@ -276,7 +276,7 @@ struct ScoreInfo: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "info.circle")
-                    Text("What the numbers mean")
+                    Text("Was die Zahlen bedeuten")
                     Image(systemName: open ? "chevron.up" : "chevron.down")
                         .font(.system(size: 10, weight: .semibold))
                 }

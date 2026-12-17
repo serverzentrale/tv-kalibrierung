@@ -4,7 +4,7 @@ import SwiftUI
 // Playing pattern videos and measuring them: the "play this on the TV" card and the progress while a
 // video is measured (Figma: "Play on TV card", "08 … · waiting / measuring").
 
-/// "Play on the TV": the format's badge and where the video comes from, the video's title, and a link to
+/// "Am TV abspielen": the format's badge and where the video comes from, the video's title, and a link to
 /// open it on YouTube (or get the USB file).
 /// `compact`: the small card beside a live reading ("Play on the TV · SDR · YouTube", the title and, with
 /// `patch`, a swatch of the pattern: "100% white").
@@ -25,9 +25,9 @@ struct PlayFileCard: View {
         }
     }
 
-    var sourceLabel: String { mode.onYouTube ? "YouTube" : "USB file" }
+    var sourceLabel: String { mode.onYouTube ? "YouTube" : "USB-Datei" }
 
-    var playLabel: String { fromStart ? "Play on the TV, from the start" : "Play on the TV" }
+    var playLabel: String { fromStart ? "Am TV abspielen, von vorn" : "Am TV abspielen" }
 
     /// The video itself on YouTube (or its playlist), or the pattern download.
     var sourceURL: URL? {
@@ -61,14 +61,14 @@ struct PlayFileCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if linked {
                     HStack(spacing: 4) {
-                        Text(mode.onYouTube ? "Open on YouTube" : "Get the USB file")
+                        Text(mode.onYouTube ? "Auf YouTube öffnen" : "USB-Datei holen")
                         Image(systemName: mode.onYouTube ? "arrow.up.right" : "arrow.down")
                             .font(.system(size: 10, weight: .semibold))
                     }
                     .font(.small)
                     .foregroundStyle(Theme.tealBright)
                 } else {
-                    Text(mode.onYouTube ? "YouTube · on your TV" : "USB file")
+                    Text(mode.onYouTube ? "YouTube · auf deinem TV" : "USB-Datei")
                         .font(.small)
                         .secondaryText()
                 }
@@ -132,7 +132,7 @@ struct MeasuringCard: View {
                 EmptyView()
             }
             if showsCancel && runner.running {
-                Button("Cancel") { runner.cancel() }
+                Button("Abbrechen") { runner.cancel() }
                     .buttonStyle(SecondaryButtonStyle())
             }
         }
@@ -142,7 +142,7 @@ struct MeasuringCard: View {
 
     @ViewBuilder var waiting: some View {
         if showsTitle {
-            Text("Start the video on the TV")
+            Text("Starte das Video auf dem TV")
                 .stepTitleStyle()
         }
         Card(spacing: 12, hero: true) {
@@ -152,14 +152,14 @@ struct MeasuringCard: View {
                 .symbolEffect(.pulse, options: .repeating)
                 .frame(maxWidth: .infinity)
                 .frame(height: 120)
-            Text("Waiting for its flashes…")
+            Text("Warte auf die Blitze im Video …")
                 .font(.bodyStrong)
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
         }
         WaitingFileCard(file: file, mode: mode)
-        Text(mode.onYouTube ? "Its title starts with \(mode.packPrefix). Ads are fine: the app keeps waiting."
-                            : "Its file name starts with \(mode.packPrefix).")
+        Text(mode.onYouTube ? "Sein Titel beginnt mit \(mode.packPrefix). Werbung ist kein Problem: Die App wartet weiter."
+                            : "Sein Dateiname beginnt mit \(mode.packPrefix).")
             .font(.captionBrand)
             .secondaryText()
             .fixedSize(horizontal: false, vertical: true)
@@ -175,7 +175,7 @@ struct MeasuringCard: View {
 
     @ViewBuilder var measuring: some View {
         if showsTitle {
-            Text(current.map { "Measuring \(patchLabel($0.name))" } ?? "Measuring…")
+            Text(current.map { "Messe \(patchLabel($0.name))" } ?? "Messe …")
                 .stepTitleStyle()
         }
         Card(spacing: 12, hero: true) {
@@ -185,7 +185,7 @@ struct MeasuringCard: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 130)
                 .animation(.easeInOut(duration: 0.3), value: runner.index)
-            Text("\(doneCount) of \(runner.patches.count) patches")
+            Text("\(doneCount) von \(runner.patches.count) Feldern")
                 .font(Font.brand(19, .semibold, relativeTo: .title3))
                 .foregroundStyle(.white)
                 .monospacedDigit()
@@ -203,14 +203,14 @@ struct MeasuringCard: View {
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(doneCount) of \(runner.patches.count) patches measured")
+            .accessibilityLabel("\(doneCount) von \(runner.patches.count) Feldern gemessen")
             Sparkline(values: runner.recent)
                 .frame(height: 62)
-            Text("Camera sees \(Text(reading).font(.captionStrong).foregroundStyle(.white))")
+            Text("Kamera sieht \(Text(reading).font(.captionStrong).foregroundStyle(.white))")
                 .font(.captionBrand)
                 .secondaryText()
         }
-        Text("Keep the TV menu closed and the phone still.")
+        Text("Lass das TV-Menü geschlossen und halte das iPhone ruhig.")
             .font(.captionBrand)
             .secondaryText()
     }
@@ -234,7 +234,7 @@ private struct WaitingFileCard: View {
             HStack(spacing: 8) {
                 ModeBadge(mode: mode)
                 Spacer(minLength: 8)
-                Text(mode.onYouTube ? "YouTube · on your TV" : "USB file")
+                Text(mode.onYouTube ? "YouTube · auf deinem TV" : "USB-Datei")
                     .font(.small)
                     .secondaryText()
                     .lineLimit(1)
@@ -259,7 +259,7 @@ private func patchColour(kind: PatchKind, id: String, level: Double?) -> Color {
 
 /// "100% WHITE" -> "100% white", "PQ 50% GREY (92 nits)" -> "50% grey (92 nits)".
 private func patchLabel(_ name: String) -> String {
-    name.replacingOccurrences(of: "PQ ", with: "").lowercased()
+    germanPatchName(name.replacingOccurrences(of: "PQ ", with: ""))
 }
 
 /// The camera's recent brightness readings, as a line.

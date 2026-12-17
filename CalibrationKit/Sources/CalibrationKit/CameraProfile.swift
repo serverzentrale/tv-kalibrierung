@@ -136,8 +136,8 @@ public struct CameraProfile: Codable, Equatable, Sendable {
 
     /// "Very accurate" ... for the unseen-TV estimate (or the training average).
     public var accuracyWord: String {
-        guard let de = stats.unseen ?? stats.deAvg else { return "Not rated" }
-        return de < 1 ? "Excellent" : de < 2 ? "Very good" : de < 3 ? "Good" : "Approximate"
+        guard let de = stats.unseen ?? stats.deAvg else { return "Nicht bewertet" }
+        return de < 1 ? "Ausgezeichnet" : de < 2 ? "Sehr gut" : de < 3 ? "Gut" : "Ungefähr"
     }
 }
 

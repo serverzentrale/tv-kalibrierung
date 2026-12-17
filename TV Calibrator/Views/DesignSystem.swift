@@ -455,3 +455,13 @@ func colourName(_ id: String) -> String {
     default: return id.capitalized
     }
 }
+
+/// Testbild-Namen aus der Engine auf Deutsch ("30% GREY" → "30 % Grau", "RED 75%" → "Rot 75 %").
+func germanPatchName(_ name: String) -> String {
+    var s = name
+    let words: [(String, String)] = [("(drift check)", "(Drift-Prüfung)"), ("WHITE", "Weiß"), ("GREY", "Grau"),
+                                     ("RED", "Rot"), ("GREEN", "Grün"), ("BLUE", "Blau"), ("CYAN", "Cyan"),
+                                     ("MAGENTA", "Magenta"), ("YELLOW", "Gelb"), ("nits", "Nits"), ("nit", "Nit")]
+    for (en, de) in words { s = s.replacingOccurrences(of: en, with: de) }
+    return s.replacingOccurrences(of: "%", with: " %").replacingOccurrences(of: "  %", with: " %")
+}

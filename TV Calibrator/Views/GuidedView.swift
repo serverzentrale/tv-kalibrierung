@@ -67,7 +67,7 @@ struct CameraSetupSheet: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button { dismiss() } label: { Image(systemName: "xmark") }
-                            .accessibilityLabel("Close")
+                            .accessibilityLabel("Schließen")
                     }
                 }
         }
@@ -843,5 +843,5 @@ private func typographicMinus(_ s: String) -> String {
 func shortName(_ name: String) -> String {
     var s = name.replacingOccurrences(of: "PQ ", with: "").replacingOccurrences(of: " GREY", with: "")
     s = s.replacingOccurrences(of: "100% WHITE", with: "100%").replacingOccurrences(of: "100 nit WHITE", with: "100 Nits")
-    return s
+    return germanPatchName(s)
 }

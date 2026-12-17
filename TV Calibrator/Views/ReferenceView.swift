@@ -167,7 +167,7 @@ struct ReferenceView: View {
                 progress = rgbs.count
             } else {
                 misses += 1
-                if let message, message.hasPrefix("Too bright") {
+                if let message, message.hasPrefix("Zu hell") {
                     problem = "Zu hell für die Kamera. Halte das iPhone etwas weiter weg."
                     return
                 }

@@ -11,7 +11,7 @@ struct WelcomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                Walkthrough(pages: pages, finishTitle: "Get started", section: "How it works") {
+                Walkthrough(pages: pages, finishTitle: "Los geht's", section: "So funktioniert es") {
                     onFinish()
                     dismiss()
                 }
@@ -20,7 +20,7 @@ struct WelcomeView: View {
             }
             .screenBackground()
             .pinnedActionHost()
-            .navigationTitle("Welcome")
+            .navigationTitle("Willkommen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -28,7 +28,7 @@ struct WelcomeView: View {
                         onFinish()
                         dismiss()
                     } label: { Image(systemName: "xmark") }
-                        .accessibilityLabel("Close")
+                        .accessibilityLabel("Schließen")
                 }
             }
         }
@@ -38,25 +38,25 @@ struct WelcomeView: View {
         var p: [WalkPage] = []
         if let url = links.links.explainerURL {
             p.append(WalkPage(symbol: "",
-                              title: "New to calibration? Start with the video",
-                              text: "This app goes with Slidebean's videos on what calibration does to a TV's picture, with a full session start to finish. If you haven't seen them, they're worth a few minutes first.",
+                              title: "Neu beim Kalibrieren? Fang mit dem Video an",
+                              text: "Die App gehört zu den (englischen) Videos von Slidebean darüber, was Kalibrieren mit dem Bild eines TVs macht, mit einer kompletten Sitzung von Anfang bis Ende. Wenn du sie noch nicht kennst, lohnen sich vorher ein paar Minuten.",
                               extra: AnyView(VideoPreview(url: url))))
         }
         p.append(WalkPage(symbol: "tv",
-                          title: "Make your TV look the way the film was made",
-                          text: "Most TVs come out of the box too blue, too bright and too saturated. TV Calibrator walks you through your TV's own picture settings until they match the standard that films and shows are made to."))
+                          title: "Lass deinen TV so aussehen, wie der Film gemacht wurde",
+                          text: "Die meisten TVs sind ab Werk zu blau, zu hell und zu bunt. TV Kalibrierung führt dich durch die Bildeinstellungen deines TVs, bis sie dem Standard entsprechen, nach dem Filme und Serien gemacht werden."))
         p.append(WalkPage(symbol: "camera.viewfinder",
-                          title: "Your iPhone is the meter",
-                          text: "The TV plays test-pattern videos from our YouTube channel. Your iPhone's camera reads each colour, and the app tells you which setting to change and by how much. Nothing is installed on the TV.",
-                          bullets: ["Start from the most accurate picture mode (often Filmmaker Mode), then fine-tune it",
-                                    "One step at a time: white, greys, then colours",
-                                    "A before and after score at the end"]))
-        p.append(WalkPage(symbol: "", title: "What you need",
-                          text: "No TV handy? Try the demo on the home screen to see how it works.",
-                          bullets: ["Your TV's remote",
-                                    "The YouTube app on the TV",
-                                    "Something to stand the iPhone on, 15–30 cm from the screen",
-                                    "A dark room"],
+                          title: "Dein iPhone ist das Messgerät",
+                          text: "Der TV spielt Testbild-Videos vom YouTube-Kanal von Slidebean. Die Kamera deines iPhones misst jede Farbe, und die App sagt dir, welche Einstellung du wie weit ändern musst. Auf dem TV wird nichts installiert.",
+                          bullets: ["Mit dem genauesten Bildmodus starten (oft Filmmaker-Modus) und ihn dann fein abstimmen",
+                                    "Schritt für Schritt: Weiß, Grautöne, dann Farben",
+                                    "Am Ende ein Vorher-Nachher-Ergebnis"]))
+        p.append(WalkPage(symbol: "", title: "Was du brauchst",
+                          text: "Kein TV zur Hand? Probier die Demo auf der Startseite aus.",
+                          bullets: ["Die Fernbedienung deines TVs",
+                                    "Die YouTube-App auf dem TV",
+                                    "Etwas, worauf das iPhone 15–30 cm vor dem Bildschirm stehen kann",
+                                    "Einen dunklen Raum"],
                           art: AnyView(PlacementArt())))
         return p
     }
@@ -76,7 +76,7 @@ struct VideoPreview: View {
                     frame(play: 30)
                         .frame(width: 112)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("New to this? Watch how it works")
+                        Text("Neu hier? Sieh dir an, wie es funktioniert")
                             .font(.bodyStrong)
                             .foregroundStyle(.white)
                             .fixedSize(horizontal: false, vertical: true)
@@ -88,7 +88,7 @@ struct VideoPreview: View {
                 VStack(alignment: .leading, spacing: 10) {
                     frame(play: 60)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Watch how TV calibration works")
+                        Text("So funktioniert TV-Kalibrierung (Video)")
                             .font(.bodyStrong)
                             .foregroundStyle(.white)
                             .fixedSize(horizontal: false, vertical: true)
@@ -99,13 +99,13 @@ struct VideoPreview: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Watch how TV calibration works, on YouTube")
+        .accessibilityLabel("So funktioniert TV-Kalibrierung, auf YouTube")
         .accessibilityAddTraits(.isLink)
     }
 
     private var source: some View {
         HStack(spacing: 4) {
-            Text("Slidebean · opens YouTube")
+            Text("Slidebean · öffnet YouTube")
             Image(systemName: "arrow.up.right")
                 .font(.system(size: 11, weight: .semibold))
         }

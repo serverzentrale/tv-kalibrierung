@@ -165,7 +165,7 @@ final class CameraEngine: NSObject, AVCapturePhotoCaptureDelegate, @unchecked Se
                                                queue: nil) { [weak self] note in
             guard let self else { return }
             let why = (note.userInfo?[AVCaptureSessionErrorKey] as? NSError)?.localizedDescription ?? "unknown error"
-            self.log("The camera stopped (\(why)). Starting it again.")
+            self.log("Die Kamera wurde gestoppt (\(why)). Sie startet neu.")
             self.queue.async {
                 if self.device != nil, !self.session.isRunning { self.session.startRunning() }
             }
@@ -192,7 +192,7 @@ final class CameraEngine: NSObject, AVCapturePhotoCaptureDelegate, @unchecked Se
             }
             self.log("Setting up the back main camera")
             guard let dev = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else {
-                done("This iPhone has no back camera.")
+                done("Dieses iPhone hat keine Rückkamera.")
                 return
             }
             do {
@@ -201,7 +201,7 @@ final class CameraEngine: NSObject, AVCapturePhotoCaptureDelegate, @unchecked Se
                 let input = try AVCaptureDeviceInput(device: dev)
                 guard self.session.canAddInput(input), self.session.canAddOutput(self.output) else {
                     self.session.commitConfiguration()
-                    done("Couldn't set up the camera.")
+                    done("Die Kamera ließ sich nicht einrichten.")
                     return
                 }
                 self.session.addInput(input)
@@ -210,7 +210,7 @@ final class CameraEngine: NSObject, AVCapturePhotoCaptureDelegate, @unchecked Se
 
                 guard let raw = self.output.availableRawPhotoPixelFormatTypes
                         .first(where: { AVCapturePhotoOutput.isBayerRAWPixelFormat($0) }) else {
-                    done("This iPhone can't take RAW photos, which the camera meter needs.")
+                    done("Dieses iPhone kann keine RAW-Fotos aufnehmen, die das Messgerät braucht.")
                     return
                 }
                 self.rawType = raw
@@ -241,7 +241,7 @@ final class CameraEngine: NSObject, AVCapturePhotoCaptureDelegate, @unchecked Se
                 done(nil)
             } catch {
                 self.log("Setup failed: \(error.localizedDescription)")
-                done("Couldn't set up the camera: \(error.localizedDescription)")
+                done("Die Kamera ließ sich nicht einrichten: \(error.localizedDescription)")
             }
         }
     }
@@ -476,7 +476,7 @@ final class CameraMeter: ObservableObject {
     let engine = CameraEngine()
     @Published private(set) var running = false
     @Published private(set) var busy = false
-    @Published private(set) var message = "The camera is off."
+    @Published private(set) var message = "Die Kamera ist aus."
     @Published private(set) var dark: DarkLevel?
     @Published private(set) var lastReading: CameraReading?
     @Published private(set) var logLines: [String] = []
@@ -530,10 +530,10 @@ final class CameraMeter: ObservableObject {
     func start(aperture: Double? = nil) async {
         guard !running else { return }
         guard await AVCaptureDevice.requestAccess(for: .video) else {
-            message = "TV Calibrator needs the camera to measure the TV. Allow it in Settings > Privacy & Security > Camera."
+            message = "TV Kalibrierung braucht die Kamera, um den TV zu messen. Erlaube den Zugriff unter Einstellungen > Datenschutz & Sicherheit > Kamera."
             return
         }
-        message = "Starting the camera…"
+        message = "Kamera startet …"
         engine.wantedAperture = aperture
         let error: String? = await withCheckedContinuation { cont in
             engine.start { err in cont.resume(returning: err) }
@@ -543,7 +543,7 @@ final class CameraMeter: ObservableObject {
         } else {
             running = true
             UIApplication.shared.isIdleTimerDisabled = true
-            message = dark == nil ? "Cover the lens and measure the darkness once." : "Ready to measure."
+            message = dark == nil ? "Deck die Linse ab und miss einmal den Dunkelwert." : "Bereit zum Messen."
         }
     }
 
@@ -551,7 +551,7 @@ final class CameraMeter: ObservableObject {
         engine.stop()
         running = false
         UIApplication.shared.isIdleTimerDisabled = false
-        message = "The camera is off."
+        message = "Die Kamera ist aus."
     }
 
     private func shot(_ seconds: Double, dark: Bool = false) async -> (RawStats?, Double, Double) {
@@ -569,7 +569,7 @@ final class CameraMeter: ObservableObject {
         defer { release() }
         busy = true
         defer { busy = false }
-        message = "Measuring with the lens covered…"
+        message = "Messe mit abgedeckter Linse …"
         // Three shutter times: the shortest the camera has, 1/30 s and 1/4 s. In real darkness all three read
         // the same (the sensor's own baseline, whatever its level on this iPhone). Any light makes the longer
         // ones read higher: a little leaking in (through a fingertip, say) shows between 1/30 s and 1/4 s;
@@ -578,7 +578,7 @@ final class CameraMeter: ObservableObject {
         let (a, usedA, _) = await shot(DarkLevel.tShort, dark: true)
         let (b, usedB, _) = await shot(DarkLevel.tLong, dark: true)
         guard let a, let b, let c else {
-            message = "Couldn't take a photo. Try again."
+            message = "Es konnte kein Foto aufgenommen werden. Versuch es noch einmal."
             return
         }
         let leak = (0..<3).map { b.mean[$0] - a.mean[$0] }.max() ?? 0
@@ -588,8 +588,8 @@ final class CameraMeter: ObservableObject {
                        c.mean.max() ?? 0, 1 / usedC, a.mean.max() ?? 0, 1 / usedA, b.mean.max() ?? 0, 1 / usedB,
                        engine.whiteLevel))
             message = max(leak, flood) > 2000
-                ? "Still seeing light. Lay the phone screen-up on a table, so the camera on the back is pressed flat against it, and try again."
-                : "Some light is still getting in. A fingertip isn't enough: lay the phone screen-up on a table, so the camera on the back is pressed flat against it, and try again."
+                ? "Die Kamera sieht noch Licht. Leg das iPhone mit dem Display nach oben auf einen Tisch, sodass die Rückkamera flach aufliegt, und versuch es noch einmal."
+                : "Es dringt noch etwas Licht ein. Ein Finger reicht nicht: Leg das iPhone mit dem Display nach oben auf einen Tisch, sodass die Rückkamera flach aufliegt, und versuch es noch einmal."
             return
         }
         let d = DarkLevel(short: a.mean, long: b.mean)
@@ -598,14 +598,14 @@ final class CameraMeter: ObservableObject {
         if let data = try? JSONEncoder().encode(d) { UserDefaults.standard.set(data, forKey: "darkLevel") }
         log(String(format: "Dark at 1/%.0f s: %.1f %.1f %.1f; at 1/%.0f s: %.1f %.1f %.1f",
                    1 / usedA, a.mean[0], a.mean[1], a.mean[2], 1 / usedB, b.mean[0], b.mean[1], b.mean[2]))
-        message = "Ready. Point the box at the centre of the TV."
+        message = "Bereit. Richte das Kästchen auf die Mitte des TVs."
     }
 
     /// One reading: finds a shutter time that exposes the patch well, then reports the signal.
     func measure() async -> (CameraReading?, String?) {
         await acquire()
         defer { release() }
-        guard ready, let dark else { return (nil, "The camera isn't ready.") }
+        guard ready, let dark else { return (nil, "Die Kamera ist nicht bereit.") }
         busy = true
         defer { busy = false }
         var seconds = duration
@@ -613,14 +613,14 @@ final class CameraMeter: ObservableObject {
             let (stats, used, at) = await shot(seconds)
             guard let stats else {
                 log("Measurement failed: no usable photo")
-                return (nil, "The iPhone couldn't take a photo.")
+                return (nil, "Das iPhone konnte kein Foto aufnehmen.")
             }
             let base = dark.at(used)
             let net = (0..<3).map { max(stats.mean[$0] - base[$0], 0) }
             let peak = (net.max() ?? 0) / max(engine.whiteLevel - (base.max() ?? 0), 1000)
             if stats.clipped || peak > 0.75 {
                 if used <= engine.minDuration * 1.01 {
-                    return (nil, "Too bright for the camera. Move the phone a little further from the TV.")
+                    return (nil, "Zu hell für die Kamera. Halte das iPhone etwas weiter vom TV weg.")
                 }
                 seconds = used / 4
                 continue
@@ -635,6 +635,6 @@ final class CameraMeter: ObservableObject {
             lastReading = reading
             return (reading, nil)
         }
-        return (nil, "Couldn't find a good exposure for this patch.")
+        return (nil, "Für dieses Feld wurde keine passende Belichtung gefunden.")
     }
 }

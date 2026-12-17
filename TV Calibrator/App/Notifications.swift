@@ -55,7 +55,7 @@ final class Notifications: NSObject, ObservableObject, UNUserNotificationCenterD
         status = await center.notificationSettings().authorizationStatus
     }
 
-    /// The "Turn on notifications" button. Turns both kinds on; Settings can turn either off.
+    /// The "Mitteilungen einschalten" button. Turns both kinds on; Settings can turn either off.
     @discardableResult
     func turnOn() async -> Bool {
         let granted = (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
@@ -77,8 +77,8 @@ final class Notifications: NSObject, ObservableObject, UNUserNotificationCenterD
             await refreshStatus()
             guard status == .authorized else { return }
             let c = UNMutableNotificationContent()
-            c.title = "Time to re-check \(tvName)"
-            c.body = "TV pictures drift as the panel ages. A quick check takes a few minutes."
+            c.title = "Zeit, \(tvName) nachzuprüfen"
+            c.body = "Das Bild eines TVs verändert sich mit der Zeit. Eine kurze Prüfung dauert ein paar Minuten."
             c.sound = .default
             let req = UNNotificationRequest(identifier: "recheck-\(tvID)", content: c,
                                             trigger: UNTimeIntervalNotificationTrigger(timeInterval: Self.recheckAfter,
@@ -175,12 +175,12 @@ struct NotificationsCard: View {
     var body: some View {
         if notifications.status == .notDetermined && !dismissed {
             Card(spacing: 12) {
-                Eyebrow(text: "Stay calibrated")
-                Text("Get a reminder to re-check \(tvName)")
+                Eyebrow(text: "Kalibriert bleiben")
+                Text("Erinnerung zum Nachprüfen von \(tvName)")
                     .font(.headlineBrand)
                     .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("In six months, plus a heads-up when Slidebean posts a new TV video. Turn either off in Settings.")
+                Text("In sechs Monaten. Du kannst das in den Einstellungen ausschalten.")
                     .font(.bodyBrand)
                     .secondaryText()
                     .fixedSize(horizontal: false, vertical: true)
@@ -191,10 +191,10 @@ struct NotificationsCard: View {
                         }
                     }
                 } label: {
-                    Label("Turn on notifications", systemImage: "bell")
+                    Label("Mitteilungen einschalten", systemImage: "bell")
                 }
                 .buttonStyle(SecondaryButtonStyle())
-                Button("Not now") { dismissed = true }
+                Button("Nicht jetzt") { dismissed = true }
                     .buttonStyle(LinkButtonStyle())
                     .frame(maxWidth: .infinity)
             }

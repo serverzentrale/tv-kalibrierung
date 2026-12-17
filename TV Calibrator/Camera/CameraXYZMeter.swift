@@ -36,7 +36,7 @@ final class CameraXYZMeter: Meter {
         let (reading, problem) = await camera.measure()
         let t1 = now()
         guard let reading else {
-            if let problem, problem.hasPrefix("Too bright") { throw MeasureError.message(problem) }
+            if let problem, problem.hasPrefix("Zu hell") { throw MeasureError.message(problem) }
             // No photo (the camera was interrupted, or isn't ready): report a missed reading, after a short
             // pause so callers that keep trying don't spin.
             try await MeterClock.sleep(0.3)
@@ -44,9 +44,9 @@ final class CameraXYZMeter: Meter {
         }
         let diffs = checkSettings ? profile.camera.mismatches(reading.settings) : []
         if !diffs.isEmpty {
-            throw MeasureError.message("The camera is running with different settings than its profile was trained with ("
-                                       + diffs.joined(separator: "; ") + "). This can follow an iOS update: "
-                                       + "check for a newer profile in Settings.")
+            throw MeasureError.message("Die Kamera läuft mit anderen Einstellungen, als ihr Profil trainiert wurde ("
+                                       + diffs.joined(separator: "; ") + "). Das kann nach einem iOS-Update passieren: "
+                                       + "In den Einstellungen nach einem neueren Profil suchen.")
         }
         var rgb = Vec3(reading.rgb[0], reading.rgb[1], reading.rgb[2])
         // Referenz-Abgleich: den gemessenen Fehler der Kamera herausrechnen.
@@ -100,7 +100,7 @@ struct CameraViewfinder: View {
         .aspectRatio(3.0 / 4.0, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(camera.running ? "Camera view with the measuring box in the middle"
-                                           : "Camera off. The measuring box is in the middle")
+        .accessibilityLabel(camera.running ? "Kamerabild mit dem Messkästchen in der Mitte"
+                                           : "Kamera aus. Das Messkästchen ist in der Mitte")
     }
 }

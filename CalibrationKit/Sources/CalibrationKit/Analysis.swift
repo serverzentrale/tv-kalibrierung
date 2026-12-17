@@ -72,7 +72,7 @@ public enum Analysis {
         let seq = Patterns.sequence(hdr: hdr)
         var rep = Report()
         guard let W = meas["W0"] else {
-            rep.warnings.append("No 100% white reading - can't analyse this round.")
+            rep.warnings.append("Keine Messung für 100 % Weiß – diese Runde lässt sich nicht auswerten.")
             return rep
         }
         rep.white = W
@@ -81,17 +81,17 @@ public enum Analysis {
             let drift = (W1.y / Yw - 1) * 100
             rep.drift = drift
             if abs(drift) > 3 {
-                rep.warnings.append("Brightness drifted \(String(format: "%+.1f", drift))% during the run (TV not warmed up, "
-                                    + "or auto-brightness/energy saving still on).")
+                rep.warnings.append("Die Helligkeit hat sich während der Messung um \(String(format: "%+.1f", drift)) % verändert (TV nicht warmgelaufen "
+                                    + "oder automatische Helligkeit/Energiesparen noch an).")
             }
         }
         // missed patches, in the video's order
         for p in seq.patches {
             guard let m = meas.missed[p.id] else { continue }
             let took = m.readings.max() ?? 0
-            rep.warnings.append("\(m.name): no reading. " + (took != 0
-                ? "The camera's readings took up to \(String(format: "%.1f", took))s on it, against \(String(format: "%g", m.hold))s on screen."
-                : "The camera didn't return anything while it was on screen."))
+            rep.warnings.append("\(m.name): keine Messung. " + (took != 0
+                ? "Die Kamera brauchte bis zu \(String(format: "%.1f", took)) s pro Messung, das Feld war nur \(String(format: "%g", m.hold)) s zu sehen."
+                : "Die Kamera hat in dieser Zeit nichts geliefert."))
         }
         var prevY = 0.0
         for p in seq.patches where p.kind == .grey {
@@ -99,8 +99,8 @@ public enum Analysis {
             let rgb = ColourMath.xyzToRGB709(XYZ)
             let Y = XYZ.y
             if Y < prevY * 0.95 && !hdr {
-                rep.warnings.append("\(p.name) is darker than the step before it - timing may be off, "
-                                    + "or the TV is clipping/tone-mapping.")
+                rep.warnings.append("\(p.name) ist dunkler als der Schritt davor – vielleicht stimmt das Timing nicht, "
+                                    + "oder der TV clippt bzw. macht Tone-Mapping.")
             }
             prevY = Y
             let tgt = hdr ? ColourMath.pqDecode(level) : Yw * pow(level, 2.4)
@@ -113,8 +113,8 @@ public enum Analysis {
             let peak = rep.greys.map { $0.Y }.max() ?? 0
             rep.peak = peak
             let names = clip.map { $0.name.components(separatedBy: " (")[0] }.joined(separator: ", ")
-            rep.warnings.append("The TV tops out around \(String(format: "%.0f", peak)) cd/m² - steps above that "
-                                + "(\(names)) are left out of the corrections.")
+            rep.warnings.append("Der TV schafft maximal etwa \(String(format: "%.0f", peak)) cd/m² – Stufen darüber "
+                                + "(\(names)) werden bei den Korrekturen weggelassen.")
         }
         let tg = Patterns.colourTargets(hdr: hdr)
         // HDR: judge colours against the TV's own 100-nit white, so an overall HDR brightness
@@ -171,10 +171,10 @@ public enum Analysis {
         return trk.isEmpty ? nil : 100 * trk.reduce(0, +) / Double(trk.count)
     }
 
-    /// "Excellent", "Very good"... for a dE.
+    /// "Ausgezeichnet", "Sehr gut"... for a dE.
     public static func scoreWord(_ de: Double?) -> String {
         guard let de, !de.isNaN else { return "" }
-        return de < 1 ? "Excellent" : de < 2 ? "Very good" : de < 3 ? "Good" : de < 5 ? "Noticeably off" : "Clearly off"
+        return de < 1 ? "Ausgezeichnet" : de < 2 ? "Sehr gut" : de < 3 ? "Gut" : de < 5 ? "Sichtbar daneben" : "Deutlich daneben"
     }
 
     /// Which neighbouring colour a hue error leans toward.

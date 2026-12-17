@@ -25,7 +25,7 @@ struct WalkPage {
 /// (`pinnedActionHost()`) pins it at the bottom; the page dots and Back sit under the page.
 struct Walkthrough: View {
     let pages: [WalkPage]
-    var finishTitle = "Done"
+    var finishTitle = "Fertig"
     /// The eyebrow's prefix: "Set up" gives "Set up · 5 of 6".
     var section: String? = nil
     /// Page titles: 22 pt semibold (`.stepTitle`), the same as a step's title.
@@ -64,7 +64,7 @@ struct Walkthrough: View {
                 footer
             }
         }
-        .pinnedAction(onLastPage ? finishTitle : "Next", enabled: canAdvance(current)) {
+        .pinnedAction(onLastPage ? finishTitle : "Weiter", enabled: canAdvance(current)) {
             // Read the page at tap time: the host keeps the closure while the title stays the same.
             if index >= pages.count - 1 { onFinish() } else { next() }
         }
@@ -78,7 +78,7 @@ struct Walkthrough: View {
             }
             HStack {
                 if current > 0 {
-                    Button("Back") { back() }
+                    Button("Zurück") { back() }
                         .buttonStyle(LinkButtonStyle(font: .bodyBrand))
                 }
                 Spacer(minLength: 0)
@@ -102,7 +102,7 @@ struct Walkthrough: View {
     private func eyebrow(for p: WalkPage, at i: Int) -> String? {
         if let e = p.eyebrow { return e }
         guard pages.count > 1 else { return section }
-        let count = "\(i + 1) of \(pages.count)"
+        let count = "\(i + 1) von \(pages.count)"
         if let section { return "\(section) · \(count)" }
         return count
     }
@@ -227,7 +227,7 @@ struct PlacementArt: View {
                     p.addLine(to: CGPoint(x: x + 21, y: 147))
                 }
                 .stroke(ArtColour.line, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
-                Text("15–30 cm · facing the centre")
+                Text("15–30 cm · auf die Mitte gerichtet")
                     .font(.tiny)
                     .secondaryText()
                     .lineLimit(1)
@@ -239,7 +239,7 @@ struct PlacementArt: View {
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("A phone on a stand, 15 to 30 centimetres from the TV, facing the grey patch in the middle")
+        .accessibilityLabel("Ein iPhone in einer Halterung, 15 bis 30 Zentimeter vor dem TV, auf das graue Feld in der Mitte gerichtet")
     }
 }
 
@@ -247,8 +247,8 @@ struct PlacementArt: View {
 struct DarkRoomArt: View {
     var body: some View {
         HStack(alignment: .top, spacing: 30) {
-            item("lightbulb.slash", "Lights off")
-            item("tv", "TV on")
+            item("lightbulb.slash", "Licht aus")
+            item("tv", "TV an")
             item("timer", "20–30 min")
         }
         .accessibilityElement(children: .combine)
@@ -285,7 +285,7 @@ struct FormatOrderArt: View {
                             .padding(.vertical, 6)
                             .frame(maxWidth: .infinity)
                             .background(RoundedRectangle(cornerRadius: 8).fill(m == current ? m.tint : m.tint.opacity(0.13)))
-                        Text(m.onYouTube ? "YouTube" : "USB file")
+                        Text(m.onYouTube ? "YouTube" : "USB-Datei")
                             .font(.micro)
                             .secondaryText()
                             .lineLimit(1)
@@ -299,14 +299,14 @@ struct FormatOrderArt: View {
                 }
             }
             .padding(.horizontal, 16)
-            Text("Each format has its own picture settings on the TV")
+            Text("Jedes Format hat am TV eigene Bildeinstellungen")
                 .font(.small)
                 .secondaryText()
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 16)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Calibrate in order: SDR, HDR10, HDR10+, Dolby Vision. Now: \(current.label)")
+        .accessibilityLabel("Reihenfolge: SDR, HDR10, HDR10+, Dolby Vision. Jetzt: \(current.label)")
     }
 }
 
@@ -353,7 +353,7 @@ struct WhiteBalanceArt: View {
                          with: .color(colour))
             }
         }
-        .accessibilityLabel(points <= 3 ? "Red, green and blue sliders" : "\(points) sliders")
+        .accessibilityLabel(points <= 3 ? "Regler für Rot, Grün und Blau" : "\(points) Regler")
     }
 }
 
@@ -375,7 +375,7 @@ struct ColourMenuArt: View {
             let tv = artTVRect(in: size)
             drawArtTV(&ctx, tv)
             guard menu != .off else {
-                ctx.draw(Text("No colour sliders").font(.tiny).foregroundStyle(Theme.textSecondary),
+                ctx.draw(Text("Keine Farbregler").font(.tiny).foregroundStyle(Theme.textSecondary),
                          at: CGPoint(x: tv.midX, y: tv.midY))
                 return
             }
@@ -402,7 +402,7 @@ struct ColourMenuArt: View {
                          with: .color(colours[i]))
             }
         }
-        .accessibilityLabel(menu == .off ? "No colour menu"
-                            : menu == .hsl ? "Hue, saturation and brightness sliders" : "Red, green and blue sliders")
+        .accessibilityLabel(menu == .off ? "Kein Farbmenü"
+                            : menu == .hsl ? "Regler für Farbton, Sättigung und Helligkeit" : "Regler für Rot, Grün und Blau")
     }
 }

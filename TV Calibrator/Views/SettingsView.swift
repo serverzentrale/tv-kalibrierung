@@ -104,6 +104,13 @@ struct SettingsView: View {
     private var videosCard: some View {
         Card(spacing: 12) {
             Eyebrow(text: "Testbild-Videos")
+            if let page = URL(string: "https://serverzentrale.github.io/tv-kalibrierung/") {
+                Link(destination: page) {
+                    SettingsRow(title: "Testbild-Seite fürs iPad", detail: "Ohne YouTube, Weiter per Tippen, per AirPlay auf den TV",
+                                symbol: "ipad.landscape")
+                }
+                .buttonStyle(.plain)
+            }
             ForEach([SignalMode.sdr, .hdr10], id: \.self) { m in
                 if let url = links.links.playlist(m) {
                     Link(destination: url) {

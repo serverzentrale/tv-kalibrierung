@@ -18,6 +18,13 @@ von Slidebean sind nicht Teil der Lizenz und wurden ersetzt. Die ursprüngliche 
   die App mit einem normalen Apple-Account selbst signieren lässt).
 - GitHub Actions baut bei jedem Push eine **unsignierte IPA** (Release „neueste“).
 
+## Testbild-Seite (iPad + AirPlay)
+
+`web/index.html` zeigt die Testbilder der App dauerhaft an (ohne YouTube), mit Weiter/Zurück per Tippen und den
+Abläufen „Schnellprüfung“ und „Punktsuche“ mit Sync-Blitzen wie in den Videos. Veröffentlicht über GitHub Pages:
+https://serverzentrale.github.io/tv-kalibrierung/ (dafür einmal unter Settings → Pages die Quelle „GitHub Actions“
+wählen).
+
 ## Installieren
 
 1. Unter **Releases → neueste** die Datei `TV-Kalibrierung.ipa` laden.

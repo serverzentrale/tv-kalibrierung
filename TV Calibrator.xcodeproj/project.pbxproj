@@ -400,7 +400,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "TV Kalibrierung";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSCameraUsageDescription = "TV Calibrator uses the camera as a light meter to measure your TV's picture. Nothing is recorded or uploaded.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "TV Kalibrierung nutzt die Kamera als Lichtmesser für das Bild deines TVs. Es wird nichts aufgenommen oder hochgeladen.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -439,7 +439,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "TV Kalibrierung";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSCameraUsageDescription = "TV Calibrator uses the camera as a light meter to measure your TV's picture. Nothing is recorded or uploaded.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "TV Kalibrierung nutzt die Kamera als Lichtmesser für das Bild deines TVs. Es wird nichts aufgenommen oder hochgeladen.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -477,7 +477,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "TV Cal Lab";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSCameraUsageDescription = "TV Calibrator uses the camera as a light meter to measure your TV's picture. Nothing is recorded or uploaded.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "TV Kalibrierung nutzt die Kamera als Lichtmesser für das Bild deines TVs. Es wird nichts aufgenommen oder hochgeladen.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

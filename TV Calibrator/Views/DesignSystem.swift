@@ -69,10 +69,10 @@ extension SignalMode {
 
     var blurb: String {
         switch self {
-        case .sdr: return "Everyday TV. Start here."
-        case .hdr10: return "HDR films. After SDR."
-        case .hdr10p: return "Pattern files on a USB stick. After HDR10."
-        case .dv: return "Pattern files on a USB stick. After HDR10."
+        case .sdr: return "Normales Fernsehen. Hier anfangen."
+        case .hdr10: return "HDR-Filme. Nach SDR."
+        case .hdr10p: return "Testbild-Dateien auf USB-Stick. Nach HDR10."
+        case .dv: return "Testbild-Dateien auf USB-Stick. Nach HDR10."
         }
     }
 }
@@ -347,7 +347,7 @@ struct PageDots: View {
         .frame(maxWidth: .infinity)
         .animation(.easeInOut(duration: 0.2), value: index)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Page \(index + 1) of \(count)")
+        .accessibilityLabel("Seite \(index + 1) von \(count)")
     }
 }
 

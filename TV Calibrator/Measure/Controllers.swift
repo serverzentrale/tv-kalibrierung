@@ -198,8 +198,8 @@ final class GuidedController: ObservableObject {
             state.finder.nudged = meas
             let map = finderMap
             if map.count < 2 {
-                message = "The nudges didn't show up clearly enough to find the controls. Check the four changes were "
-                    + "made (+10 each), then measure the nudged pass again."
+                message = "Die Änderungen waren nicht deutlich genug, um die Regler zu finden. Prüfe, ob die vier Änderungen "
+                    + "gemacht wurden (jeweils +10), und miss den geänderten Durchgang noch einmal."
             } else {
                 app.store.appendLog(tv, "\n## Point finder (\(mode.label)) \(Log.stamp())\n"
                                     + map.map { "- TV \($0.point)% control (\($0.channel)) acts on the \(String(format: "%.1f", $0.level))% grey\n" }.joined())

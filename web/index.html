@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Testbilder">
+<meta name="theme-color" content="#000000">
+<title>TV Kalibrierung · Testbilder</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #8a8a8a; overflow: hidden;
+    font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+  #stage { position: fixed; inset: 0; background: #000; }
+  /* Das Messfenster wie in den Testbild-Videos: 1214 x 684 von 3840 x 2160, zentriert (10 % der Fläche). */
+  #patch { position: absolute; left: 50%; top: 50%; width: 31.61%; height: 31.67%;
+    transform: translate(-50%, -50%); background: #000; }
+  #stage.full #patch { width: 100%; height: 100%; }
+  #caption { position: absolute; left: 3.1%; bottom: 6%; font-size: clamp(12px, 1.6vw, 22px); color: rgb(72,72,72);
+    transition: opacity .8s; pointer-events: none; white-space: nowrap; }
+  #caption.hidden { opacity: 0; }
+  #count { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    font-size: clamp(20px, 3vw, 40px); color: rgb(72,72,72); pointer-events: none; }
+  #menuBtn { position: absolute; right: 12px; top: max(12px, env(safe-area-inset-top)); width: 44px; height: 44px;
+    border-radius: 22px; border: 1px solid #333; background: #000; color: #777; font-size: 22px; line-height: 42px;
+    text-align: center; z-index: 5; transition: opacity .8s; }
+  #menuBtn.hidden { opacity: 0; }
+  #menu { position: fixed; inset: 0; background: #0b0b0b; color: #ddd; overflow-y: auto; z-index: 10;
+    padding: max(20px, env(safe-area-inset-top)) 20px 40px; box-sizing: border-box; }
+  #menu.closed { display: none; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 600; margin: 4px 0 4px; color: #fff; }
+  h2 { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #888;
+    margin: 26px 0 10px; }
+  p { margin: 6px 0; color: #aaa; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  button.item { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 10px;
+    border: 1px solid #2a2a2a; background: #141414; color: #eee; font: inherit; text-align: left; cursor: pointer; }
+  button.item:active { background: #222; }
+  .sw { width: 22px; height: 22px; border-radius: 4px; flex: none; border: 1px solid #333; }
+  button.wide { width: 100%; justify-content: flex-start; }
+  .seqs { display: grid; gap: 8px; }
+  .row { display: flex; gap: 10px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+  label.opt { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border: 1px solid #2a2a2a;
+    border-radius: 10px; background: #141414; color: #ddd; }
+  input[type=checkbox] { width: 20px; height: 20px; }
+  .note { font-size: 13px; color: #888; }
+  .small { font-size: 12px; color: #666; margin-top: 30px; }
+  ol { padding-left: 20px; color: #aaa; margin: 6px 0; }
+  li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="patch"></div>
+  <div id="count"></div>
+  <div id="caption"></div>
+  <div id="menuBtn" role="button" aria-label="Menü">☰</div>
+</div>
+
+<div id="menu">
+  <div class="wrap">
+    <h1>Testbilder</h1>
+    <p>Zeigt die Testbilder der App dauerhaft an, ohne YouTube. Auf dem iPad im Referenzmodus öffnen und per AirPlay-Bildschirmsynchronisierung auf den TV spiegeln: Dann zeigen beide dasselbe Bild.</p>
+
+    <h2>Bedienung</h2>
+    <ol>
+      <li>Rechts tippen oder nach links wischen: nächstes Testbild. Links tippen: vorheriges.</li>
+      <li>Oben rechts (☰) oder Zwei-Finger-Tipp: dieses Menü.</li>
+      <li>Das Bild bleibt stehen, bis du weiter tippst. Der Bildschirm geht nicht aus.</li>
+    </ol>
+
+    <div class="row">
+      <label class="opt"><input type="checkbox" id="optFull"> Vollbild-Fläche statt Fenster (10 %)</label>
+      <label class="opt"><input type="checkbox" id="optCaption" checked> Beschriftung kurz einblenden</label>
+    </div>
+    <p class="note">Für die App das Fenster lassen: So sind auch die Videos aufgebaut, und der TV regelt seine Helligkeit genauso wie bei der Messung in der App.</p>
+
+    <h2>Einzelne Testbilder (wie die Videos 01–13)</h2>
+    <div class="grid" id="singles"></div>
+
+    <h2>Alle Graustufen (Feinabstimmung)</h2>
+    <div class="grid" id="greys"></div>
+
+    <h2>Abläufe mit Sync-Blitzen</h2>
+    <div class="seqs" id="seqs"></div>
+    <p class="note">Für die Schritte „Vorher“, „Prüfung“ und „Nachher“ in der App: In der App auf Messen tippen, dann hier den Ablauf starten. Er läuft genau wie das Video „SDR 00 – Quick check“: 10 s Schwarz, drei Sync-Blitze, dann die Felder je 7 s.</p>
+
+    <h2>AirPlay auf den Fernseher</h2>
+    <ol>
+      <li>iPad: Kontrollzentrum → Bildschirmsynchronisierung → deinen Samsung-TV wählen.</li>
+      <li>Am TV gilt der Filmmaker-Modus auch für AirPlay, wenn unter Experteneinstellungen „Bildeinstellungen anwenden: Alle Quellen“ steht.</li>
+      <li>Bildschirmsynchronisierung überträgt nur SDR. Für HDR die HDR-Videos aus der App benutzen.</li>
+    </ol>
+
+    <h2>Referenz-Abgleich mit dem iPad</h2>
+    <ol>
+      <li>iPad: Einstellungen → Anzeige &amp; Helligkeit → Referenzmodus an.</li>
+      <li>Hier „01 · Weiß“ öffnen.</li>
+      <li>In der App: Referenz-Abgleich → Referenz messen, iPhone 15–30 cm vor das iPad.</li>
+      <li>Danach am TV kalibrieren. Zum Vergleichen kannst du jedes Testbild abwechselnd am iPad und am TV im Live-Messgerät messen.</li>
+    </ol>
+
+    <div class="row" style="margin-top:20px">
+      <button class="item" id="fsBtn">Vollbildmodus</button>
+      <button class="item" id="closeBtn">Zurück zum Testbild</button>
+    </div>
+
+    <p class="small">TV Kalibrierung · Testbilder nach dem Aufbau der Videos von TV Calibrator by Slidebean (CC BY-NC 4.0). Werte als SDR-Signal (Rec. 709).</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ---- Testbilder (wie in CalibrationKit/Patterns.swift) ----
+  const grey = (p) => ({ id: "G" + p, name: p + " % Grau", rgb: [p / 100, p / 100, p / 100] });
+  const colours = [["RED", "Rot", [1, 0, 0]], ["GREEN", "Grün", [0, 1, 0]], ["BLUE", "Blau", [0, 0, 1]],
+                   ["CYAN", "Cyan", [0, 1, 1]], ["MAGENTA", "Magenta", [1, 0, 1]], ["YELLOW", "Gelb", [1, 1, 0]]];
+  const colour = ([id, name, c]) => ({ id, name: name + " 75 %", rgb: c.map(v => v * 0.75) });
+  const white = { id: "W0", name: "100 % Weiß", rgb: [1, 1, 1] };
+
+  const singles = [
+    ["01", "Weiß (helles Ende)", white], ["02", "Grau 30 (dunkles Ende)", grey(30)], ["03", "Grau 50 (Mitte)", grey(50)],
+    ["04", "Grau 20", grey(20)], ["05", "Grau 40", grey(40)], ["06", "Grau 60", grey(60)], ["07", "Grau 80", grey(80)],
+    ...colours.map((c, i) => [String(8 + i).padStart(2, "0"), c[1], colour(c)]),
+  ].map(([no, label, p]) => ({ ...p, label: no + " · " + label }));
+
+  const allGreys = [white];
+  for (let p = 5; p <= 100; p += 5) allGreys.push(grey(p));
+
+  const LEAD = 10, SYNC = 6, HOLD = 7, FINDER = 5;
+  const quick = [white, grey(20), grey(40), grey(60), grey(80), grey(100), ...colours.map(colour)];
+  const finder = [{ id: "FW", name: "Weiß", rgb: [1, 1, 1] }];
+  for (let p = 10; p <= 100; p += 5) finder.push(grey(p));
+
+  function timeline(patches, hold, title) {
+    const t = [];
+    for (let s = 0; s < LEAD; s++) t.push({ secs: 1, rgb: null, text: title + "  |  Start in " + (LEAD - s), count: LEAD - s });
+    for (const lvl of [0.30, 1.0, 0.30]) t.push({ secs: SYNC, rgb: [lvl, lvl, lvl], text: title + "  |  Sync" });
+    patches.forEach((p, i) => t.push({ secs: hold, rgb: p.rgb, text: title + "  |  " + (i + 1) + "/" + patches.length + "  " + p.name }));
+    t.push({ secs: 4, rgb: null, text: title + "  |  Ende" });
+    return t;
+  }
+  const sequences = [
+    { label: "Schnellprüfung (Vorher / Prüfung / Nachher) · ca. 2,5 min", steps: () => timeline(quick, HOLD, "Schnellprüfung") },
+    { label: "Punktsuche (für die Feinabstimmung) · ca. 2 min", steps: () => timeline(finder, FINDER, "Punktsuche") },
+  ];
+
+  // ---- Darstellung ----
+  const stage = document.getElementById("stage"), patchEl = document.getElementById("patch");
+  const caption = document.getElementById("caption"), countEl = document.getElementById("count");
+  const menu = document.getElementById("menu"), menuBtn = document.getElementById("menuBtn");
+  const optFull = document.getElementById("optFull"), optCaption = document.getElementById("optCaption");
+  const code = (v) => Math.round(Math.min(1, Math.max(0, v)) * 255);
+  const css = (rgb) => rgb ? `rgb(${code(rgb[0])},${code(rgb[1])},${code(rgb[2])})` : "#000";
+
+  let list = singles, index = 0, seqTimer = null, hideTimer = null;
+
+  function store() { try { localStorage.setItem("tvk", JSON.stringify({ full: optFull.checked, cap: optCaption.checked })); } catch (e) {} }
+  try { const s = JSON.parse(localStorage.getItem("tvk") || "{}"); if (s.full) optFull.checked = true; if (s.cap === false) optCaption.checked = false; } catch (e) {}
+  function applyOpts() { stage.classList.toggle("full", optFull.checked); store(); }
+  optFull.onchange = applyOpts; optCaption.onchange = store; applyOpts();
+
+  function flash(text) {
+    caption.textContent = text;
+    clearTimeout(hideTimer);
+    caption.classList.toggle("hidden", !optCaption.checked);
+    menuBtn.classList.remove("hidden");
+    hideTimer = setTimeout(() => { caption.classList.add("hidden"); menuBtn.classList.add("hidden"); }, 3000);
+  }
+
+  function show(i) {
+    stopSequence();
+    index = (i + list.length) % list.length;
+    const p = list[index];
+    patchEl.style.background = css(p.rgb);
+    countEl.textContent = "";
+    flash((p.label || p.name) + "   ·   " + (index + 1) + "/" + list.length + "   ·   tippen: weiter");
+  }
+
+  function stopSequence() { if (seqTimer) { clearTimeout(seqTimer); seqTimer = null; } }
+
+  function runSequence(seq) {
+    stopSequence();
+    closeMenu();
+    const steps = seq.steps();
+    let k = 0;
+    const tick = () => {
+      if (k >= steps.length) { seqTimer = null; patchEl.style.background = "#000"; countEl.textContent = ""; flash("Ablauf beendet · ☰ für das Menü"); return; }
+      const s = steps[k++];
+      patchEl.style.background = css(s.rgb);
+      countEl.textContent = s.count ? String(s.count) : "";
+      caption.textContent = s.text;
+      caption.classList.toggle("hidden", !optCaption.checked || (s.rgb && s.secs > 3 && false));
+      // Beschriftung wie in den Videos: 3 s sichtbar, dann ausblenden.
+      clearTimeout(hideTimer);
+      if (s.rgb) hideTimer = setTimeout(() => caption.classList.add("hidden"), 3000);
+      menuBtn.classList.add("hidden");
+      seqTimer = setTimeout(tick, s.secs * 1000);
+    };
+    tick();
+  }
+
+  // ---- Menü ----
+  function makeButton(p, onClick) {
+    const b = document.createElement("button");
+    b.className = "item";
+    b.innerHTML = `<span class="sw" style="background:${css(p.rgb)}"></span><span>${p.label || p.name}</span>`;
+    b.onclick = onClick;
+    return b;
+  }
+  singles.forEach((p, i) => document.getElementById("singles").appendChild(makeButton(p, () => { list = singles; closeMenu(); show(i); })));
+  allGreys.forEach((p, i) => document.getElementById("greys").appendChild(makeButton(p, () => { list = allGreys; closeMenu(); show(i); })));
+  sequences.forEach((s) => {
+    const b = document.createElement("button");
+    b.className = "item wide";
+    b.textContent = "▶ " + s.label;
+    b.onclick = () => runSequence(s);
+    document.getElementById("seqs").appendChild(b);
+  });
+
+  function openMenu() { menu.classList.remove("closed"); }
+  function closeMenu() { menu.classList.add("closed"); requestWake(); }
+  document.getElementById("closeBtn").onclick = () => { closeMenu(); if (!seqTimer) show(index); };
+  menuBtn.onclick = (e) => { e.stopPropagation(); openMenu(); };
+
+  // ---- Bedienung auf dem Testbild ----
+  let touchX = null, touches = 0;
+  stage.addEventListener("touchstart", (e) => { touches = e.touches.length; touchX = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener("touchend", (e) => {
+    if (e.target === menuBtn) return;
+    if (touches >= 2) { openMenu(); touchX = null; return; }
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    e.preventDefault();
+    if (seqTimer) { flash("Ablauf läuft · ☰ zum Abbrechen"); return; }
+    if (Math.abs(dx) > 40) show(index + (dx < 0 ? 1 : -1));
+    else show(index + (e.changedTouches[0].clientX > window.innerWidth / 2 ? 1 : -1));
+  });
+  stage.addEventListener("click", (e) => {
+    if (e.target === menuBtn || "ontouchstart" in window) return;
+    if (seqTimer) return;
+    show(index + (e.clientX > window.innerWidth / 2 ? 1 : -1));
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === " ") show(index + 1);
+    else if (e.key === "ArrowLeft") show(index - 1);
+    else if (e.key === "Escape" || e.key === "m") { menu.classList.contains("closed") ? openMenu() : closeMenu(); }
+  });
+  menu.addEventListener("click", (e) => e.stopPropagation());
+
+  // ---- Bildschirm anlassen, Vollbild ----
+  let wake = null;
+  async function requestWake() {
+    try { if ("wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") requestWake(); });
+  document.getElementById("fsBtn").onclick = () => {
+    const el = document.documentElement;
+    (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el);
+    closeMenu();
+    show(index);
+  };
+
+  // Start: Menü offen, dahinter Weiß.
+  patchEl.style.background = css(white.rgb);
+  requestWake();
+})();
+</script>
+</body>
+</html>

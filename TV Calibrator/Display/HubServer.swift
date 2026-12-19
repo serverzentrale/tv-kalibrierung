@@ -174,19 +174,21 @@ final class HubServer: ObservableObject {
         c.conn.send(content: data, contentContext: ctx, isComplete: true, completion: .contentProcessed { _ in })
     }
 
+    private func orNull(_ v: Any?) -> Any { v ?? NSNull() }
+
     private func broadcastState() {
         var tvObj: [String: Any] = ["connected": tv != nil]
         if let tv {
             tvObj["name"] = tv.name
-            tvObj["mode"] = tv.mode ?? NSNull()
-            tvObj["id"] = tv.id ?? NSNull()
+            tvObj["mode"] = orNull(tv.mode)
+            tvObj["id"] = orNull(tv.id)
             tvObj["playing"] = tv.playing
-            tvObj["error"] = tv.error ?? NSNull()
-            tvObj["hdr"] = tv.hdr ?? NSNull()
-            tvObj["hdr10p"] = tv.hdr10p ?? NSNull()
+            tvObj["error"] = orNull(tv.error)
+            tvObj["hdr"] = orNull(tv.hdr)
+            tvObj["hdr10p"] = orNull(tv.hdr10p)
         }
-        let obj: [String: Any] = ["t": "state", "tv": tvObj,
-                                  "pad": ["mode": padMode.rawValue, "id": padID ?? NSNull()]]
+        let pad: [String: Any] = ["mode": padMode.rawValue, "id": orNull(padID)]
+        let obj: [String: Any] = ["t": "state", "tv": tvObj, "pad": pad]
         for c in clients.values where c.role == "meter" { send(obj, to: c) }
     }
 

@@ -11,8 +11,11 @@ struct ReferenceView: View {
     @State private var progress = 0
     @State private var problem: String?
     @State private var label = "iPad Pro (Referenzmodus)"
+    @State private var measuringColour: String?
+    @State private var colourProblem: String?
 
     private let count = 12
+    private let colourCount = 8
 
     var body: some View {
         ScrollView {
@@ -27,7 +30,10 @@ struct ReferenceView: View {
                     .frame(maxWidth: 260)
                     .frame(maxWidth: .infinity)
                 measureCard
-                if let c = store.correction { resultCard(c) }
+                if let c = store.correction {
+                    resultCard(c)
+                    colourCard(c)
+                }
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
@@ -150,17 +156,80 @@ struct ReferenceView: View {
         }
     }
 
+    // MARK: Farben
+
+    private func colourCard(_ c: ReferenceCorrection) -> some View {
+        let profile = app.profiles.profile
+        let report = profile.map { c.colourReport(profile: $0, panel: nil) } ?? []
+        let done = c.colourRGB ?? [:]
+        let active = profile.flatMap { c.colourMatrix(profile: $0, panel: nil) } != nil
+        return Card(spacing: 12) {
+            Eyebrow(text: "Farben abgleichen (empfohlen)")
+            Text("Der Weiß-Abgleich korrigiert nur Grautöne. Damit auch Rot, Grün, Blau, Cyan, Magenta und Gelb stimmen, miss jede Farbe einmal am iPad: auf der Testbild-Seite „08 · Rot“ bis „13 · Gelb“ öffnen und hier die passende Farbe antippen.")
+                .font(.captionBrand)
+                .secondaryText()
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(ReferenceCorrection.colourIDs, id: \.self) { id in
+                let row = report.first { $0.id == id }
+                HStack(spacing: 10) {
+                    Text(colourName(id))
+                        .font(.bodyBrand)
+                        .foregroundStyle(.white)
+                        .frame(width: 80, alignment: .leading)
+                    if let row {
+                        Text(row.after.map { "dE \(fmt(row.before, 1)) → \(fmt($0, 1))" } ?? "gemessen · dE \(fmt(row.before, 1))")
+                            .font(.captionBrand)
+                            .monospacedDigit()
+                            .secondaryText()
+                    } else {
+                        Text(done[id] == nil ? "noch nicht gemessen" : "gemessen")
+                            .font(.captionBrand)
+                            .secondaryText()
+                    }
+                    Spacer(minLength: 8)
+                    Button(done[id] == nil ? "Messen" : "Neu") {
+                        Task { await measureColour(id) }
+                    }
+                    .buttonStyle(LinkButtonStyle(font: .captionBrand))
+                    .disabled(measuring || app.cameraBlocker != nil)
+                }
+            }
+            if measuringColour != nil {
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text("Messe \(colourName(measuringColour ?? "")) … \(progress) von \(colourCount)")
+                        .font(.captionBrand)
+                        .secondaryText()
+                        .monospacedDigit()
+                }
+            }
+            if let colourProblem {
+                TipRow(tone: .limit, text: colourProblem)
+            }
+            if active {
+                TipRow(tone: .ok, text: "Farb-Abgleich aktiv. Die Zahlen zeigen, wie weit die Kamera am iPad danebenlag: vorher → mit Abgleich.")
+            } else if c.hasColours {
+                TipRow(tone: .limit, text: "Die Farbmessungen passen nicht zusammen. Prüfe, ob jeweils die richtige Farbe auf dem iPad lief, und miss die auffälligen neu.")
+            } else {
+                Text("\(done.count) von 6 Farben gemessen. Der Farb-Abgleich wirkt, sobald alle sechs gemessen sind.")
+                    .font(.small)
+                    .secondaryText()
+            }
+            if !done.isEmpty {
+                Button("Farbmessungen löschen", role: .destructive) { store.clearColours() }
+                    .buttonStyle(LinkButtonStyle())
+            }
+        }
+    }
+
     // MARK: Ablauf
 
-    private func measure() async {
-        guard app.cameraBlocker == nil, let profile = app.profiles.profile else { return }
-        measuring = true
-        problem = nil
-        progress = 0
-        defer { measuring = false }
+    /// Mittelt `n` Kameramessungen; nil (mit Meldung in `onProblem`) wenn das nicht klappt.
+    private func collect(_ n: Int, onProblem: (String) -> Void) async -> [Double]? {
         var rgbs: [[Double]] = []
         var misses = 0
-        while rgbs.count < count {
+        progress = 0
+        while rgbs.count < n {
             let (reading, message) = await camera.measure()
             if let reading, reading.rgb.count == 3 {
                 rgbs.append(reading.rgb)
@@ -168,42 +237,79 @@ struct ReferenceView: View {
             } else {
                 misses += 1
                 if let message, message.hasPrefix("Zu hell") {
-                    problem = "Zu hell für die Kamera. Halte das iPhone etwas weiter weg."
-                    return
+                    onProblem("Zu hell für die Kamera. Halte das iPhone etwas weiter weg.")
+                    return nil
                 }
                 if misses > 6 {
-                    problem = message ?? "Die Kamera konnte nicht messen. Versuch es noch einmal."
-                    return
+                    onProblem(message ?? "Die Kamera konnte nicht messen. Versuch es noch einmal.")
+                    return nil
                 }
             }
         }
-        // Mittelwert, und prüfen, ob die Messungen ruhig waren.
         let mean = (0..<3).map { k in rgbs.map { $0[k] }.reduce(0, +) / Double(rgbs.count) }
         let spread = (0..<3).map { k -> Double in
             let v = rgbs.map { $0[k] }
             return ((v.max() ?? 0) - (v.min() ?? 0)) / max(mean[k], 1e-9)
-        }.max() ?? 0
-        guard mean.allSatisfy({ $0 > 0 }) else {
-            problem = "Die Kamera sieht nichts. Ist das Display an und das Kästchen auf der weißen Fläche?"
-            return
         }
+        // Bei Farben ist ein Kanal fast dunkel und rauscht stark: nur die helleren Kanäle prüfen.
+        let top = mean.max() ?? 0
+        let steady = (0..<3).filter { mean[$0] > top * 0.2 }.map { spread[$0] }.max() ?? 0
+        guard top > 0 else {
+            onProblem("Die Kamera sieht nichts. Ist das Display an und das Kästchen auf dem Feld?")
+            return nil
+        }
+        if steady > 0.15 {
+            onProblem("Die Messungen schwanken stark. Halte das iPhone ruhiger (am besten in einer Halterung) und miss neu.")
+            return nil
+        }
+        return mean
+    }
+
+    private func measure() async {
+        guard app.cameraBlocker == nil, let profile = app.profiles.profile else { return }
+        measuring = true
+        problem = nil
+        defer { measuring = false }
+        guard let mean = await collect(count, onProblem: { problem = $0 }) else { return }
         let xyz = profile.xyz(cameraRGB: Vec3(mean[0], mean[1], mean[2]), panel: nil)
         let r = ColourMath.polar(ColourMath.xyzToXY(xyz)).r
         if r > 0.06 {
             problem = "Das sieht nicht nach einer weißen Fläche aus. Zeig ein reines Weiß im Vollbild und miss neu."
             return
         }
-        if spread > 0.15 {
-            problem = "Die Messungen schwanken stark. Halte das iPhone ruhiger (am besten in einer Halterung) und miss neu."
-            return
-        }
         let name = label.trimmingCharacters(in: .whitespaces)
-        let c = ReferenceCorrection(cameraRGB: mean, readings: rgbs.count, label: name.isEmpty ? "Referenz" : name)
+        var c = ReferenceCorrection(cameraRGB: mean, readings: count, label: name.isEmpty ? "Referenz" : name)
+        c.colourRGB = store.correction?.colourRGB   // gemessene Farben behalten
         guard c.gains(profile: profile, panel: nil) != nil else {
             problem = "Die Abweichung ist unplausibel groß (mehr als Faktor 2). Prüfe die Referenz und miss neu."
             return
         }
         store.save(c)
+        Chime.shared.play()
+    }
+
+    private func measureColour(_ id: String) async {
+        guard app.cameraBlocker == nil, let profile = app.profiles.profile, let ref = store.correction,
+              let want = ReferenceCorrection.colourTarget(id, whiteY: 1) else { return }
+        measuring = true
+        measuringColour = id
+        colourProblem = nil
+        defer { measuring = false; measuringColour = nil }
+        guard let mean = await collect(colourCount, onProblem: { colourProblem = $0 }) else { return }
+        // Grob prüfen, ob die richtige Farbe lief: Farbton (mit Weiß-Abgleich) in der Nähe des Sollwerts.
+        let raw = Vec3(mean[0], mean[1], mean[2])
+        let xyz = profile.xyz(cameraRGB: ref.apply(raw, profile: profile, panel: nil), panel: nil)
+        let seen = ColourMath.polar(ColourMath.xyzToXY(xyz))
+        let expected = ColourMath.polar(ColourMath.xyzToXY(want))
+        if seen.r < 0.03 {
+            colourProblem = "Die Kamera sieht ein Grau, keine Farbe. Läuft auf dem iPad „\(colourName(id))“?"
+            return
+        }
+        if abs(ColourMath.wrap(seen.angle - expected.angle)) > 50 {
+            colourProblem = "Das sieht nicht nach \(colourName(id)) aus. Prüfe, ob auf dem iPad die richtige Farbe läuft, und miss neu."
+            return
+        }
+        store.saveColour(id, rgb: mean)
         Chime.shared.play()
     }
 }

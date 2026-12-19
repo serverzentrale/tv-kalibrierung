@@ -47,6 +47,21 @@ final class ReferenceStore: ObservableObject {
         publish()
     }
 
+    /// Eine Farbe der Referenz speichern (Weiß muss schon gemessen sein).
+    func saveColour(_ id: String, rgb: [Double]) {
+        guard var c = correction else { return }
+        var colours = c.colourRGB ?? [:]
+        colours[id] = rgb
+        c.colourRGB = colours
+        save(c)
+    }
+
+    func clearColours() {
+        guard var c = correction else { return }
+        c.colourRGB = nil
+        save(c)
+    }
+
     func clear() {
         correction = nil
         UserDefaults.standard.removeObject(forKey: Self.key)

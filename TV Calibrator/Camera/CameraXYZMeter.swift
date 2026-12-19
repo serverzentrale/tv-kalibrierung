@@ -50,10 +50,12 @@ final class CameraXYZMeter: Meter {
         }
         var rgb = Vec3(reading.rgb[0], reading.rgb[1], reading.rgb[2])
         // Referenz-Abgleich: den gemessenen Fehler der Kamera herausrechnen.
-        if applyReference, let ref = ReferenceStore.active {
-            rgb = ref.apply(rgb, profile: profile, panel: panel)
-        }
-        return MeterReading(start: t0, end: t1, xyz: profile.xyz(cameraRGB: rgb, panel: panel))
+        let ref = applyReference ? ReferenceStore.active : nil
+        if let ref { rgb = ref.apply(rgb, profile: profile, panel: panel) }
+        var xyz = profile.xyz(cameraRGB: rgb, panel: panel)
+        // Farb-Abgleich (falls die sechs Farben am Referenzdisplay gemessen wurden).
+        if let ref { xyz = ref.correctXYZ(xyz, profile: profile, panel: panel) }
+        return MeterReading(start: t0, end: t1, xyz: xyz)
     }
 }
 

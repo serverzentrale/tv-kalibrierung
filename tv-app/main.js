@@ -242,13 +242,15 @@
   function scan(prefix, cb) {
     var hosts = [];
     for (var i = 1; i < 255; i++) hosts.push(prefix + i);
-    var found = false, next = 0, active = 0, BATCH = 24;
+    var found = false, next = 0, active = 0, BATCH = 12, tried = 0;
     function pump() {
       while (!found && active < BATCH && next < hosts.length) {
         (function (ip) {
           active++;
-          tryHost(ip, 1500, function (sock) {
+          tryHost(ip, 2500, function (sock) {
             active--;
+            tried++;
+            setText("scan", prefix + "x · " + tried + " von " + hosts.length + " geprüft");
             if (sock && !found) { found = true; cb(sock, ip); return; }
             if (sock) sock.close();
             if (!found) {
@@ -289,7 +291,51 @@
     } catch (e) {}
   }
 
+  // ------------------------------------------------------------------ iPad-IP von Hand
+
+  var manual = $("manual");
+  if (localStorage.getItem("hubIP")) manual.value = localStorage.getItem("hubIP");
+
+  function manualConnect() {
+    var ip = (manual.value || "").trim();
+    if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) { setText("conn", "Bitte eine IP wie 192.168.2.45 eingeben", "warn"); return; }
+    manual.blur();
+    if (ws) { try { ws.onclose = null; ws.close(); } catch (e) {} ws = null; connected = false; }
+    setText("conn", "verbinde mit " + ip + " …");
+    tryHost(ip, 4000, function (sock) {
+      if (sock) attach(sock, ip);
+      else setText("conn", "keine Antwort von " + ip + ":" + PORT + " – ist die Zentrale auf dem iPad offen?", "bad");
+    });
+  }
+
+  manual.addEventListener("keydown", function (e) {
+    // Enter / Fertig der Bildschirmtastatur
+    var looksDone = /^\d{1,3}(\.\d{1,3}){3}$/.test((manual.value || "").trim());
+    if (e.keyCode === 65376 || (e.keyCode === 13 && looksDone)) { e.preventDefault(); e.stopPropagation(); manualConnect(); }
+    else if (e.keyCode === 65385 || e.keyCode === 10009) { e.preventDefault(); e.stopPropagation(); manual.blur(); }
+    else e.stopPropagation();
+  });
+
+  var digitBuffer = "";
+  manual.addEventListener("blur", function () { digitBuffer = ""; });
+  function typeDigit(ch) {
+    togglePanel(true);
+    if (document.activeElement !== manual) {
+      if (!digitBuffer) manual.value = "";
+      digitBuffer += ch;
+      manual.value += ch;
+    }
+  }
+
   document.addEventListener("keydown", function (e) {
+    if (document.activeElement === manual) return;
+    // Zifferntasten (auch die Zahlen-Tastatur der Fernbedienung): IP direkt tippen, "-" als Punkt
+    if (e.keyCode >= 48 && e.keyCode <= 57) { typeDigit(String(e.keyCode - 48)); return; }
+    if (e.keyCode === 189 || e.keyCode === 190 || e.keyCode === 10190) { typeDigit("."); return; }
+    var panelOpen = !$("panel").classList.contains("hidden");
+    if (panelOpen && (e.keyCode === 13) && digitBuffer) { digitBuffer = ""; manualConnect(); return; }
+    if (panelOpen && e.keyCode === 40 && document.activeElement !== manual) { manual.focus(); return; }
+    if (panelOpen && e.keyCode === 13 && !state.id) { manual.focus(); return; }
     switch (e.keyCode) {
       case 37: step(-1); break;                     // links
       case 39: step(1); break;                      // rechts

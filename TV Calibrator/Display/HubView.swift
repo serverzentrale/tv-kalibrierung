@@ -199,6 +199,12 @@ struct HubView: View {
                 row("Fernseher", "nicht verbunden – TV-App starten", ok: false)
             }
             row("iPhone", hub.meters == 0 ? "nicht verbunden" : "\(hub.meters) verbunden", ok: hub.meters > 0)
+            row("Versuche", "\(hub.attempts) eingehende Verbindungen" + (hub.lastAttempt.map { " · zuletzt von \($0)" } ?? ""),
+                ok: true)
+            if let e = hub.lastError { row("Letzter Fehler", e, ok: false) }
+            if hub.tv == nil, let ip = hub.addresses.first {
+                TipRow(tone: .todo, text: "Findet der TV dieses iPad nicht? In der TV-App mit OK die Übersicht öffnen, mit ▼ ins Feld „iPad-IP von Hand“ und **\(ip)** eingeben.")
+            }
         }
     }
 

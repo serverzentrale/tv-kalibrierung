@@ -28,6 +28,10 @@ final class HubServer: ObservableObject {
     @Published private(set) var tv: TVState?
     @Published private(set) var meters = 0
     @Published private(set) var addresses: [String] = []
+    /// Zur Fehlersuche: eingehende Verbindungen und der letzte Fehler dabei.
+    @Published private(set) var attempts = 0
+    @Published private(set) var lastAttempt: String?
+    @Published private(set) var lastError: String?
 
     /// Was das iPad zeigt (nil: nichts) und ob die Vollbild-Anzeige offen ist.
     @Published var padMode: DisplayMode = .sdr
@@ -102,10 +106,17 @@ final class HubServer: ObservableObject {
     private func accept(_ conn: NWConnection) {
         let c = Client(conn)
         clients[ObjectIdentifier(c)] = c
+        attempts += 1
+        if case let .hostPort(host, _) = conn.endpoint { lastAttempt = "\(host)" }
         conn.stateUpdateHandler = { [weak self] st in
             Task { @MainActor in
                 switch st {
-                case .failed, .cancelled: self?.drop(c)
+                case .failed(let e):
+                    self?.lastError = e.localizedDescription
+                    self?.drop(c)
+                case .waiting(let e):
+                    self?.lastError = e.localizedDescription
+                case .cancelled: self?.drop(c)
                 default: break
                 }
             }

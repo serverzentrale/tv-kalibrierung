@@ -27,6 +27,9 @@
   #panel .k { color: #8a8a8a; }
   #panel .ok { color: #7fd1a8; } #panel .bad { color: #e08a7a; } #panel .warn { color: #e3c36a; }
   #panel .keys { margin-top: 20px; font-size: 24px; color: #8a8a8a; }
+  #manual { width: 420px; font-size: 30px; padding: 8px 14px; background: #161616; color: #fff;
+    border: 2px solid #3a3a3a; border-radius: 10px; }
+  #manual:focus { border-color: #40b8b0; outline: none; }
 </style>
 </head>
 <body>
@@ -38,12 +41,16 @@
   <h1>TV Kalibrierung</h1>
   <div class="row"><span class="k">Verbindung zum iPad</span><span id="conn">sucht …</span></div>
   <div class="row"><span class="k">IP dieses Fernsehers</span><span id="ip">–</span></div>
+  <div class="row"><span class="k">iPad-IP von Hand</span>
+    <span><input id="manual" type="text" inputmode="decimal" placeholder="z. B. 192.168.2.45"></span></div>
+  <div class="row"><span class="k">Suche</span><span id="scan">–</span></div>
   <div class="row"><span class="k">Modell</span><span id="model">–</span></div>
   <div class="row"><span class="k">HDR (vom TV gemeldet)</span><span id="caphdr">–</span></div>
   <div class="row"><span class="k">HEVC 10 Bit mit PQ (HDR10)</span><span id="caphevc">–</span></div>
   <div class="row"><span class="k">HDR10+</span><span id="caphdrp">–</span></div>
   <div class="row"><span class="k">Gerade angezeigt</span><span id="now">–</span></div>
-  <div class="keys">◀ ▶ Testbild wechseln · ▲ ▼ Format (SDR / HDR10 / HDR10+) · OK diese Übersicht ·
+  <div class="keys">iPad-IP: ▼ ins Feld, OK öffnet die Tastatur, IP eingeben (steht auf dem iPad in der Zentrale), Fertig ·
+    Zifferntasten tippen die IP auch direkt · ◀ ▶ Testbild wechseln · ▲ ▼ Format (SDR / HDR10 / HDR10+) · OK diese Übersicht ·
     Rot: Schnellprüfung · Grün: Punktsuche · Gelb: Videoausgabe wechseln · Zurück: beenden</div>
 </div>
 <script src="main.js"></script>

@@ -3,6 +3,8 @@ name: IPA bauen (unsigniert)
 on:
   push:
     branches: [main]
+    # Nur neu bauen, wenn sich an der App etwas ändert (sonst wird die Release-Datei unnötig ersetzt).
+    paths-ignore: ["README.md", "README-Slidebean.md", "web/**", "docs/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

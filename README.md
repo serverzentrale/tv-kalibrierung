@@ -13,8 +13,9 @@ von Slidebean sind nicht Teil der Lizenz und wurden ersetzt. Die ursprüngliche 
   einmal gemessen. Die Abweichung der iPhone-Kamera wird danach aus allen Messungen herausgerechnet
   (von-Kries-Abgleich im Sensorraum, siehe `CalibrationKit/Sources/CalibrationKit/ReferenceCorrection.swift`).
   So kalibriert man den Fernseher auf die Referenz statt auf ein ungenaues Kameraprofil.
-- **Farb-Abgleich:** Zusätzlich die sechs 75-%-Farben am Referenzdisplay messen; daraus wird eine 3x3-Korrektur
-  in XYZ berechnet (Weiß stark gewichtet, damit Grautöne unverändert bleiben).
+- **Farb-Abgleich:** Zusätzlich die sechs 75-%-Farben am Referenzdisplay messen. Jede Farbe bekommt ihre eigene
+  Korrektur (Farbort und Helligkeit); Messungen dazwischen werden nach dem Farbwinkel gemischt und mit der
+  Sättigung skaliert, Grautöne bleiben unverändert.
 - **Deutsche Oberfläche**, inklusive der Samsung-Menüpfade so, wie sie auf deutschen Samsung-TVs heißen.
 - Eigener App-Name („TV Kalibrierung“), eigenes Icon, eigene Bundle-ID, keine Push-Berechtigung (damit sich
   die App mit einem normalen Apple-Account selbst signieren lässt).

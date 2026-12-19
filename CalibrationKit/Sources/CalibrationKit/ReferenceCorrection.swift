@@ -89,9 +89,28 @@ public struct ReferenceCorrection: Codable, Equatable, Sendable {
 // MARK: - Farb-Abgleich
 //
 // Der Weißabgleich oben korrigiert nur Grautöne. Für gesättigte Farben misst die Kamera auf einem fremden
-// Paneltyp oft deutlich daneben. Werden die sechs 75-%-Farben (Rec. 709) auf demselben Referenzdisplay
-// gemessen, lässt sich eine 3x3-Korrektur in XYZ berechnen (gewichtete kleinste Quadrate, Weiß stark
-// gewichtet, damit Grautöne unverändert bleiben). Sie wird nach der Umrechnung des Profils angewendet.
+// Paneltyp oft deutlich daneben, und zwar nicht linear: Eine einzige 3x3-Korrektur für alle Farben kann
+// einzelne Farben sogar verschlechtern. Deshalb wird pro Farbe korrigiert:
+//
+// Für jede der sechs 75-%-Farben (Rec. 709), gemessen auf dem Referenzdisplay, ist bekannt, wie weit die
+// Kamera danebenliegt (Verschiebung im Farbort xy und Faktor für die Helligkeit). Eine Messung am TV bekommt
+// die Korrektur der Farben links und rechts von ihrem Farbton, linear nach dem Farbwinkel gemischt und mit
+// der Sättigung skaliert: Graue bleiben unverändert, und jede Referenzfarbe landet genau auf ihrem Ziel.
+
+/// Die Korrektur für eine Referenzfarbe.
+public struct ColourAnchor: Sendable {
+    public let id: String
+    /// Farbwinkel und Abstand von D65 der (weißkorrigierten) Kameramessung, in u'v'.
+    public let angle: Double
+    public let r: Double
+    /// Ziel minus Messung im Farbort.
+    public let dx: Double
+    public let dy: Double
+    /// Ziel-Helligkeit / gemessene Helligkeit.
+    public let yRatio: Double
+    public let measured: Vec3
+    public let target: Vec3
+}
 
 public extension ReferenceCorrection {
     static let colourIDs = ["RED", "GREEN", "BLUE", "CYAN", "MAGENTA", "YELLOW"]
@@ -135,49 +154,69 @@ public extension ReferenceCorrection {
         return (white, out)
     }
 
-    /// Die 3x3-Farbkorrektur in XYZ (nil, solange nicht alle sechs Farben gemessen sind oder sie unplausibel wäre).
-    func colourMatrix(profile: CameraProfile, panel: String?) -> Mat3? {
-        guard hasColours, let s = samples(profile: profile, panel: panel), s.colours.count == 6 else { return nil }
-        let targetWhite = ColourMath.xyYToXYZ(target, s.white.y)
-        var xs: [(Vec3, Vec3, Double)] = [(s.white, targetWhite, 30.0)]
-        for (id, x) in s.colours {
-            guard let t = Self.colourTarget(id, whiteY: s.white.y) else { return nil }
-            xs.append((x, t, 1.0))
+    /// Die Korrektur pro gemessener Farbe (nur plausible), nach Farbwinkel sortiert.
+    func colourAnchors(profile: CameraProfile, panel: String?) -> [ColourAnchor] {
+        guard let s = samples(profile: profile, panel: panel) else { return [] }
+        var out: [ColourAnchor] = []
+        for (id, m) in s.colours {
+            guard m.y > 0, let t = Self.colourTarget(id, whiteY: s.white.y) else { continue }
+            let mxy = ColourMath.xyzToXY(m), txy = ColourMath.xyzToXY(t)
+            let p = ColourMath.polar(mxy)
+            let ratio = t.y / m.y
+            let dx = txy.x - mxy.x, dy = txy.y - mxy.y
+            guard p.r > 0.02, ratio > 0.4, ratio < 2.5, hypot(dx, dy) < 0.15 else { continue }
+            out.append(ColourAnchor(id: id, angle: ColourMath.pmod(p.angle, 360), r: p.r, dx: dx, dy: dy,
+                                    yRatio: ratio, measured: m, target: t))
         }
-        // Normalgleichungen: A = Σ w x xᵀ, b_r = Σ w t_r x
-        var A: Mat3 = Array(repeating: Array(repeating: 0, count: 3), count: 3)
-        var B: [Vec3] = [Vec3(0, 0, 0), Vec3(0, 0, 0), Vec3(0, 0, 0)]
-        for (x, t, w) in xs {
-            for i in 0..<3 { for j in 0..<3 { A[i][j] += w * x[i] * x[j] } }
-            for r in 0..<3 { B[r] += x * (w * t[r]) }
-        }
-        let K: Mat3 = (0..<3).map { r in
-            let k = ColourMath.solve3(A, B[r])
-            return [k.x, k.y, k.z]
-        }
-        // Plausibel: endlich, Diagonale in der Nähe von 1.
-        let flat = K.flatMap { $0 }
-        guard flat.allSatisfy({ $0.isFinite }),
-              (0..<3).allSatisfy({ K[$0][$0] > 0.5 && K[$0][$0] < 2.0 }) else { return nil }
-        return K
+        return out.sorted { $0.angle < $1.angle }
+    }
+
+    /// Ob der Farb-Abgleich wirkt: alle sechs Farben gemessen und plausibel.
+    func colourCorrectionActive(profile: CameraProfile, panel: String?) -> Bool {
+        hasColours && colourAnchors(profile: profile, panel: panel).count == 6
     }
 
     /// Eine Messung (XYZ nach dem Profil) mit dem Farb-Abgleich korrigieren.
     func correctXYZ(_ xyz: Vec3, profile: CameraProfile, panel: String?) -> Vec3 {
-        guard let K = colourMatrix(profile: profile, panel: panel) else { return xyz }
-        return ColourMath.matvec(K, xyz)
+        guard hasColours else { return xyz }
+        let anchors = colourAnchors(profile: profile, panel: panel)
+        guard anchors.count == 6 else { return xyz }
+        return Self.correct(xyz, anchors: anchors)
+    }
+
+    static func correct(_ xyz: Vec3, anchors: [ColourAnchor]) -> Vec3 {
+        guard xyz.y > 0, anchors.count >= 2 else { return xyz }
+        let xy = ColourMath.xyzToXY(xyz)
+        let p = ColourMath.polar(xy)
+        guard p.r > 1e-4 else { return xyz }
+        let a = ColourMath.pmod(p.angle, 360)
+        // Nachbarn links und rechts vom Farbwinkel (zyklisch).
+        var lo = anchors.count - 1, hi = 0
+        for i in 0..<anchors.count where anchors[i].angle <= a { lo = i; hi = (i + 1) % anchors.count }
+        let A = anchors[lo], B = anchors[hi]
+        let span = ColourMath.pmod(B.angle - A.angle, 360)
+        let f = span > 0 ? min(1, max(0, ColourMath.pmod(a - A.angle, 360) / span)) : 0
+        let dx = A.dx + (B.dx - A.dx) * f
+        let dy = A.dy + (B.dy - A.dy) * f
+        let yr = A.yRatio + (B.yRatio - A.yRatio) * f
+        let rRef = A.r + (B.r - A.r) * f
+        let k = rRef > 0 ? min(1, p.r / rRef) : 0
+        let nxy = Point2(xy.x + dx * k, xy.y + dy * k)
+        return ColourMath.xyYToXYZ(nxy, xyz.y * (1 + (yr - 1) * k))
     }
 
     /// Wie weit jede Farbe der Referenz ohne und mit Farb-Abgleich danebenliegt (dE2000).
     func colourReport(profile: CameraProfile, panel: String?) -> [(id: String, before: Double, after: Double?)] {
         guard let s = samples(profile: profile, panel: panel) else { return [] }
         let tw = ColourMath.xyYToXYZ(target, s.white.y)
-        let K = colourMatrix(profile: profile, panel: panel)
+        let anchors = colourAnchors(profile: profile, panel: panel)
+        let active = hasColours && anchors.count == 6
         return s.colours.compactMap { id, x in
             guard let t = Self.colourTarget(id, whiteY: s.white.y) else { return nil }
             let lt = ColourMath.xyzToLab(t, white: tw)
             let before = ColourMath.de2000(ColourMath.xyzToLab(x, white: tw), lt)
-            let after = K.map { ColourMath.de2000(ColourMath.xyzToLab(ColourMath.matvec($0, x), white: tw), lt) }
+            let after: Double? = active
+                ? ColourMath.de2000(ColourMath.xyzToLab(Self.correct(x, anchors: anchors), white: tw), lt) : nil
             return (id, before, after)
         }
     }

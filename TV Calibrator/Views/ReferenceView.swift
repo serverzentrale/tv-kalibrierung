@@ -162,7 +162,7 @@ struct ReferenceView: View {
         let profile = app.profiles.profile
         let report = profile.map { c.colourReport(profile: $0, panel: nil) } ?? []
         let done = c.colourRGB ?? [:]
-        let active = profile.flatMap { c.colourMatrix(profile: $0, panel: nil) } != nil
+        let active = profile.map { c.colourCorrectionActive(profile: $0, panel: nil) } ?? false
         return Card(spacing: 12) {
             Eyebrow(text: "Farben abgleichen (empfohlen)")
             Text("Der Weiß-Abgleich korrigiert nur Grautöne. Damit auch Rot, Grün, Blau, Cyan, Magenta und Gelb stimmen, miss jede Farbe einmal am iPad: auf der Testbild-Seite „08 · Rot“ bis „13 · Gelb“ öffnen und hier die passende Farbe antippen.")

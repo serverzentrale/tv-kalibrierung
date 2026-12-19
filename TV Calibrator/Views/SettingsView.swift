@@ -19,6 +19,7 @@ struct SettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 profileCard
+                DisplayStatusCard()
                 referenceCard
                 videosCard
                 notificationsCard

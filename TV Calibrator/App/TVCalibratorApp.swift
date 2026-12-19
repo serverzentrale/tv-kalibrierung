@@ -16,6 +16,7 @@ struct TVCalibratorApp: App {
         WindowGroup {
             ZStack {
                 RootView()
+                    .modifier(PadDisplayHost())
                     .environmentObject(app)
                     .environmentObject(app.links)
                 if intro {
@@ -30,6 +31,7 @@ struct TVCalibratorApp: App {
                 try? await Task.sleep(nanoseconds: 1_700_000_000)
                 withAnimation(.easeInOut(duration: 0.6)) { intro = false }
             }
+            .task { DisplayLink.shared.start() }
             .task {
                 await app.profiles.refresh()
                 await app.links.refresh()

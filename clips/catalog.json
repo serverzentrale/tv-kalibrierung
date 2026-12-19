@@ -1,0 +1,509 @@
+{
+ "version": 1,
+ "window": [
+  0.3416666666666667,
+  0.34074074074074073,
+  0.31666666666666665,
+  0.31666666666666665
+ ],
+ "modes": {
+  "sdr": {
+   "patches": [
+    {
+     "id": "W0",
+     "name": "100 % Weiß",
+     "file": "sdr/W0.mp4",
+     "ycbcr8": [
+      235,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G5",
+     "name": "5 % Grau",
+     "file": "sdr/G5.mp4",
+     "ycbcr8": [
+      27,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G10",
+     "name": "10 % Grau",
+     "file": "sdr/G10.mp4",
+     "ycbcr8": [
+      38,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G15",
+     "name": "15 % Grau",
+     "file": "sdr/G15.mp4",
+     "ycbcr8": [
+      49,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G20",
+     "name": "20 % Grau",
+     "file": "sdr/G20.mp4",
+     "ycbcr8": [
+      60,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G25",
+     "name": "25 % Grau",
+     "file": "sdr/G25.mp4",
+     "ycbcr8": [
+      71,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G30",
+     "name": "30 % Grau",
+     "file": "sdr/G30.mp4",
+     "ycbcr8": [
+      82,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G35",
+     "name": "35 % Grau",
+     "file": "sdr/G35.mp4",
+     "ycbcr8": [
+      93,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G40",
+     "name": "40 % Grau",
+     "file": "sdr/G40.mp4",
+     "ycbcr8": [
+      104,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G45",
+     "name": "45 % Grau",
+     "file": "sdr/G45.mp4",
+     "ycbcr8": [
+      115,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G50",
+     "name": "50 % Grau",
+     "file": "sdr/G50.mp4",
+     "ycbcr8": [
+      126,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G55",
+     "name": "55 % Grau",
+     "file": "sdr/G55.mp4",
+     "ycbcr8": [
+      136,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G60",
+     "name": "60 % Grau",
+     "file": "sdr/G60.mp4",
+     "ycbcr8": [
+      147,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G65",
+     "name": "65 % Grau",
+     "file": "sdr/G65.mp4",
+     "ycbcr8": [
+      158,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G70",
+     "name": "70 % Grau",
+     "file": "sdr/G70.mp4",
+     "ycbcr8": [
+      169,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G75",
+     "name": "75 % Grau",
+     "file": "sdr/G75.mp4",
+     "ycbcr8": [
+      180,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G80",
+     "name": "80 % Grau",
+     "file": "sdr/G80.mp4",
+     "ycbcr8": [
+      191,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G85",
+     "name": "85 % Grau",
+     "file": "sdr/G85.mp4",
+     "ycbcr8": [
+      202,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G90",
+     "name": "90 % Grau",
+     "file": "sdr/G90.mp4",
+     "ycbcr8": [
+      213,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G95",
+     "name": "95 % Grau",
+     "file": "sdr/G95.mp4",
+     "ycbcr8": [
+      224,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "G100",
+     "name": "100 % Grau",
+     "file": "sdr/G100.mp4",
+     "ycbcr8": [
+      235,
+      128,
+      128
+     ]
+    },
+    {
+     "id": "RED",
+     "name": "Rot 75 %",
+     "file": "sdr/RED.mp4",
+     "ycbcr8": [
+      51,
+      109,
+      212
+     ]
+    },
+    {
+     "id": "GREEN",
+     "name": "Grün 75 %",
+     "file": "sdr/GREEN.mp4",
+     "ycbcr8": [
+      133,
+      63,
+      52
+     ]
+    },
+    {
+     "id": "BLUE",
+     "name": "Blau 75 %",
+     "file": "sdr/BLUE.mp4",
+     "ycbcr8": [
+      28,
+      212,
+      120
+     ]
+    },
+    {
+     "id": "CYAN",
+     "name": "Cyan 75 %",
+     "file": "sdr/CYAN.mp4",
+     "ycbcr8": [
+      145,
+      147,
+      44
+     ]
+    },
+    {
+     "id": "MAGENTA",
+     "name": "Magenta 75 %",
+     "file": "sdr/MAGENTA.mp4",
+     "ycbcr8": [
+      63,
+      193,
+      204
+     ]
+    },
+    {
+     "id": "YELLOW",
+     "name": "Gelb 75 %",
+     "file": "sdr/YELLOW.mp4",
+     "ycbcr8": [
+      168,
+      44,
+      136
+     ]
+    }
+   ],
+   "sequences": [
+    {
+     "id": "QUICK",
+     "file": "sdr/QUICK.mp4",
+     "seconds": 116
+    },
+    {
+     "id": "FINDER",
+     "file": "sdr/FINDER.mp4",
+     "seconds": 132
+    }
+   ]
+  },
+  "hdr10": {
+   "patches": [
+    {
+     "id": "W0",
+     "name": "Weiß 100 Nits",
+     "file": "hdr10/W0.mp4"
+    },
+    {
+     "id": "G25",
+     "name": "PQ 25 % Grau (5 Nits)",
+     "file": "hdr10/G25.mp4"
+    },
+    {
+     "id": "G30",
+     "name": "PQ 30 % Grau (10 Nits)",
+     "file": "hdr10/G30.mp4"
+    },
+    {
+     "id": "G35",
+     "name": "PQ 35 % Grau (18 Nits)",
+     "file": "hdr10/G35.mp4"
+    },
+    {
+     "id": "G40",
+     "name": "PQ 40 % Grau (32 Nits)",
+     "file": "hdr10/G40.mp4"
+    },
+    {
+     "id": "G45",
+     "name": "PQ 45 % Grau (55 Nits)",
+     "file": "hdr10/G45.mp4"
+    },
+    {
+     "id": "G50",
+     "name": "PQ 50 % Grau (92 Nits)",
+     "file": "hdr10/G50.mp4"
+    },
+    {
+     "id": "G55",
+     "name": "PQ 55 % Grau (151 Nits)",
+     "file": "hdr10/G55.mp4"
+    },
+    {
+     "id": "G60",
+     "name": "PQ 60 % Grau (244 Nits)",
+     "file": "hdr10/G60.mp4"
+    },
+    {
+     "id": "G65",
+     "name": "PQ 65 % Grau (390 Nits)",
+     "file": "hdr10/G65.mp4"
+    },
+    {
+     "id": "G70",
+     "name": "PQ 70 % Grau (621 Nits)",
+     "file": "hdr10/G70.mp4"
+    },
+    {
+     "id": "G75",
+     "name": "PQ 75 % Grau (983 Nits)",
+     "file": "hdr10/G75.mp4"
+    },
+    {
+     "id": "RED",
+     "name": "Rot (P3, 100 Nits)",
+     "file": "hdr10/RED.mp4"
+    },
+    {
+     "id": "GREEN",
+     "name": "Grün (P3, 100 Nits)",
+     "file": "hdr10/GREEN.mp4"
+    },
+    {
+     "id": "BLUE",
+     "name": "Blau (P3, 100 Nits)",
+     "file": "hdr10/BLUE.mp4"
+    },
+    {
+     "id": "CYAN",
+     "name": "Cyan (P3, 100 Nits)",
+     "file": "hdr10/CYAN.mp4"
+    },
+    {
+     "id": "MAGENTA",
+     "name": "Magenta (P3, 100 Nits)",
+     "file": "hdr10/MAGENTA.mp4"
+    },
+    {
+     "id": "YELLOW",
+     "name": "Gelb (P3, 100 Nits)",
+     "file": "hdr10/YELLOW.mp4"
+    }
+   ],
+   "sequences": [
+    {
+     "id": "QUICK",
+     "file": "hdr10/QUICK.mp4",
+     "seconds": 146
+    },
+    {
+     "id": "FINDER",
+     "file": "hdr10/FINDER.mp4",
+     "seconds": 162
+    }
+   ]
+  },
+  "hdr10p": {
+   "patches": [
+    {
+     "id": "W0",
+     "name": "Weiß 100 Nits",
+     "file": "hdr10p/W0.mp4"
+    },
+    {
+     "id": "G25",
+     "name": "PQ 25 % Grau (5 Nits)",
+     "file": "hdr10p/G25.mp4"
+    },
+    {
+     "id": "G30",
+     "name": "PQ 30 % Grau (10 Nits)",
+     "file": "hdr10p/G30.mp4"
+    },
+    {
+     "id": "G35",
+     "name": "PQ 35 % Grau (18 Nits)",
+     "file": "hdr10p/G35.mp4"
+    },
+    {
+     "id": "G40",
+     "name": "PQ 40 % Grau (32 Nits)",
+     "file": "hdr10p/G40.mp4"
+    },
+    {
+     "id": "G45",
+     "name": "PQ 45 % Grau (55 Nits)",
+     "file": "hdr10p/G45.mp4"
+    },
+    {
+     "id": "G50",
+     "name": "PQ 50 % Grau (92 Nits)",
+     "file": "hdr10p/G50.mp4"
+    },
+    {
+     "id": "G55",
+     "name": "PQ 55 % Grau (151 Nits)",
+     "file": "hdr10p/G55.mp4"
+    },
+    {
+     "id": "G60",
+     "name": "PQ 60 % Grau (244 Nits)",
+     "file": "hdr10p/G60.mp4"
+    },
+    {
+     "id": "G65",
+     "name": "PQ 65 % Grau (390 Nits)",
+     "file": "hdr10p/G65.mp4"
+    },
+    {
+     "id": "G70",
+     "name": "PQ 70 % Grau (621 Nits)",
+     "file": "hdr10p/G70.mp4"
+    },
+    {
+     "id": "G75",
+     "name": "PQ 75 % Grau (983 Nits)",
+     "file": "hdr10p/G75.mp4"
+    },
+    {
+     "id": "RED",
+     "name": "Rot (P3, 100 Nits)",
+     "file": "hdr10p/RED.mp4"
+    },
+    {
+     "id": "GREEN",
+     "name": "Grün (P3, 100 Nits)",
+     "file": "hdr10p/GREEN.mp4"
+    },
+    {
+     "id": "BLUE",
+     "name": "Blau (P3, 100 Nits)",
+     "file": "hdr10p/BLUE.mp4"
+    },
+    {
+     "id": "CYAN",
+     "name": "Cyan (P3, 100 Nits)",
+     "file": "hdr10p/CYAN.mp4"
+    },
+    {
+     "id": "MAGENTA",
+     "name": "Magenta (P3, 100 Nits)",
+     "file": "hdr10p/MAGENTA.mp4"
+    },
+    {
+     "id": "YELLOW",
+     "name": "Gelb (P3, 100 Nits)",
+     "file": "hdr10p/YELLOW.mp4"
+    }
+   ],
+   "sequences": [
+    {
+     "id": "QUICK",
+     "file": "hdr10p/QUICK.mp4",
+     "seconds": 146
+    },
+    {
+     "id": "FINDER",
+     "file": "hdr10p/FINDER.mp4",
+     "seconds": 162
+    }
+   ]
+  }
+ }
+}

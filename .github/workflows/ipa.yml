@@ -43,6 +43,15 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Testbild-Videos in die App legen
+        run: |
+          mkdir -p "TV Calibrator/Resources/Clips"
+          for d in sdr hdr10 hdr10p; do
+            for f in clips/$d/*.mp4; do cp "$f" "TV Calibrator/Resources/Clips/${d}_$(basename "$f")"; done
+          done
+          cp clips/catalog.json "TV Calibrator/Resources/Clips/clips-catalog.json"
+          ls "TV Calibrator/Resources/Clips" | wc -l
+
       - name: App bauen (ohne Signatur)
         run: |
           set +e
@@ -94,17 +103,22 @@ jobs:
           zip -qry TV-Kalibrierung.ipa Payload
           ls -la TV-Kalibrierung.ipa
 
+      - name: TV-App (.wgt) packen
+        run: sh tools/build_wgt.sh TV-Kalibrierung.wgt
+
       - uses: actions/upload-artifact@v5
         with:
-          name: TV-Kalibrierung-ipa
-          path: TV-Kalibrierung.ipa
+          name: TV-Kalibrierung
+          path: |
+            TV-Kalibrierung.ipa
+            TV-Kalibrierung.wgt
 
       - name: Release "neueste" aktualisieren
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete neueste --yes --cleanup-tag 2>/dev/null || true
-          gh release create neueste TV-Kalibrierung.ipa \
+          gh release create neueste TV-Kalibrierung.ipa TV-Kalibrierung.wgt \
             --title "Neuester Build (${GITHUB_SHA::7})" \
-            --notes "Unsignierte IPA, automatisch gebaut aus ${GITHUB_SHA::7}. Vor der Installation selbst signieren." \
+            --notes "Automatisch gebaut aus ${GITHUB_SHA::7}. TV-Kalibrierung.ipa: iPhone- und iPad-App (unsigniert, selbst signieren). TV-Kalibrierung.wgt: Samsung-TV-App (unsigniert, mit Apps2Samsung oder Tizen Studio installieren)." \
             --latest

@@ -158,6 +158,7 @@ struct MeasuringCard: View {
                 .frame(maxWidth: .infinity)
         }
         WaitingFileCard(file: file, mode: mode)
+        DisplayCue(mode: mode, key: file.contains("00b") ? "FINDER" : "QUICK")
         Text(mode.onYouTube ? "Sein Titel beginnt mit \(mode.packPrefix). Werbung ist kein Problem: Die App wartet weiter."
                             : "Sein Dateiname beginnt mit \(mode.packPrefix).")
             .font(.captionBrand)

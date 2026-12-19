@@ -270,6 +270,7 @@ struct ReferenceView: View {
         measuring = true
         problem = nil
         defer { measuring = false }
+        await DisplayLink.shared.showAndSettle(.sdr, "W0", target: .pad)
         guard let mean = await collect(count, onProblem: { problem = $0 }) else { return }
         let xyz = profile.xyz(cameraRGB: Vec3(mean[0], mean[1], mean[2]), panel: nil)
         let r = ColourMath.polar(ColourMath.xyzToXY(xyz)).r
@@ -295,6 +296,7 @@ struct ReferenceView: View {
         measuringColour = id
         colourProblem = nil
         defer { measuring = false; measuringColour = nil }
+        await DisplayLink.shared.showAndSettle(.sdr, id, target: .pad)
         guard let mean = await collect(colourCount, onProblem: { colourProblem = $0 }) else { return }
         // Grob prüfen, ob die richtige Farbe lief: Farbton (mit Weiß-Abgleich) in der Nähe des Sollwerts.
         let raw = Vec3(mean[0], mean[1], mean[2])

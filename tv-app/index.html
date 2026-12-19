@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>TV Kalibrierung</title>
+<script src="$WEBAPIS/webapis/webapis.js"></script>
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: transparent;
+    font-family: "SamsungOne", "Samsung Sans", Arial, sans-serif; color: #cfcfcf; }
+  /* Schwarz, solange kein Video läuft. Beim Abspielen wird die Fläche durchsichtig (AVPlay liegt dahinter). */
+  #black { position: absolute; inset: 0; background: #000; }
+  body.playing #black { display: none; }
+  #av { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  #vid { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #000; display: none; }
+  body.html5 #vid { display: block; }
+  #bar { position: absolute; left: 60px; bottom: 50px; font-size: 26px; color: rgb(70,70,70);
+    transition: opacity .8s; white-space: nowrap; }
+  #bar.hidden { opacity: 0; }
+  #panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 1100px;
+    background: #0b0b0b; border: 2px solid #2a2a2a; border-radius: 24px; padding: 44px 56px; font-size: 30px;
+    line-height: 1.45; color: #ddd; }
+  #panel.hidden { display: none; }
+  #panel h1 { margin: 0 0 16px; font-size: 44px; color: #fff; font-weight: 600; }
+  #panel .row { display: flex; justify-content: space-between; gap: 24px; border-bottom: 1px solid #1d1d1d;
+    padding: 8px 0; }
+  #panel .k { color: #8a8a8a; }
+  #panel .ok { color: #7fd1a8; } #panel .bad { color: #e08a7a; } #panel .warn { color: #e3c36a; }
+  #panel .keys { margin-top: 20px; font-size: 24px; color: #8a8a8a; }
+</style>
+</head>
+<body>
+<object id="av" type="application/avplayer"></object>
+<video id="vid" muted playsinline></video>
+<div id="black"></div>
+<div id="bar" class="hidden"></div>
+<div id="panel">
+  <h1>TV Kalibrierung</h1>
+  <div class="row"><span class="k">Verbindung zum iPad</span><span id="conn">sucht …</span></div>
+  <div class="row"><span class="k">IP dieses Fernsehers</span><span id="ip">–</span></div>
+  <div class="row"><span class="k">Modell</span><span id="model">–</span></div>
+  <div class="row"><span class="k">HDR (vom TV gemeldet)</span><span id="caphdr">–</span></div>
+  <div class="row"><span class="k">HEVC 10 Bit mit PQ (HDR10)</span><span id="caphevc">–</span></div>
+  <div class="row"><span class="k">HDR10+</span><span id="caphdrp">–</span></div>
+  <div class="row"><span class="k">Gerade angezeigt</span><span id="now">–</span></div>
+  <div class="keys">◀ ▶ Testbild wechseln · ▲ ▼ Format (SDR / HDR10 / HDR10+) · OK diese Übersicht ·
+    Rot: Schnellprüfung · Grün: Punktsuche · Gelb: Videoausgabe wechseln · Zurück: beenden</div>
+</div>
+<script src="main.js"></script>
+</body>
+</html>

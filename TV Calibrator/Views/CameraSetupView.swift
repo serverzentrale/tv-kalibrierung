@@ -491,6 +491,8 @@ struct LiveMeterView: View {
                 .controlSize(.large)
                 .padding(.bottom, 2)
 
+                DisplayControlBar()
+
                 if let blocker = app.cameraBlocker {
                     TipRow(tone: .limit, text: blocker)
                     NavigationLink("Kamera einrichten", value: Route.camera)

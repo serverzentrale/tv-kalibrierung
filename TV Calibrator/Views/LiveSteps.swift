@@ -337,6 +337,7 @@ struct WhiteBalanceStep: View {
             PlayFileCard(file: f, mode: guided.mode, compact: true,
                          patch: Patterns.patch(hdr: guided.hdr, id: pid))
         }
+        if !guided.tv.isDemo { DisplayCue(mode: guided.mode, key: pid) }
     }
 
     var nextTitle: String {
@@ -556,6 +557,7 @@ struct ColoursStep: View {
                 TipRow(tone: .limit, text: note)
             }
             if !guided.tv.isDemo, let f = guided.file(cur) { PlayFileCard(file: f, mode: guided.mode) }
+            if !guided.tv.isDemo { DisplayCue(mode: guided.mode, key: cur) }
             liveView(cur)
             if guided.tv.isDemo && cms != .off {
                 DemoRemote(guided: guided, controls: cms == .rgbSliders

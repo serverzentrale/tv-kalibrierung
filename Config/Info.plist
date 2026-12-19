@@ -9,5 +9,10 @@
 		<key>UIColorName</key>
 		<string>LaunchBackground</string>
 	</dict>
+	<!-- Zentrale (iPad) und Steuerung (iPhone) finden sich über Bonjour. -->
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_tvkal._tcp</string>
+	</array>
 </dict>
 </plist>

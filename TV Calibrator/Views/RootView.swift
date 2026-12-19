@@ -8,6 +8,7 @@ enum Route: Hashable {
     case settings
     case lab
     case reference
+    case hub
 }
 
 struct RootView: View {
@@ -34,6 +35,7 @@ struct RootView: View {
                     case .settings: SettingsView(profiles: app.profiles)
                     case .lab: LabEntry()
                     case .reference: ReferenceView(camera: app.camera)
+                    case .hub: HubView()
                     }
                 }
         }
@@ -109,6 +111,12 @@ struct TVListView: View {
                         Button { welcoming = true } label: {
                             ToolTile(symbol: "play.rectangle", title: "So funktioniert es",
                                      text: links.links.explainerURL == nil ? "Was du brauchst, wie es funktioniert" : "Das Video und was du brauchst")
+                        }
+                        if UIDevice.current.userInterfaceIdiom == .pad {
+                            Button { path.append(.hub) } label: {
+                                ToolTile(symbol: "rectangle.on.rectangle", title: "Zentrale & Referenzanzeige",
+                                         text: "TV und iPad steuern, Referenz zeigen")
+                            }
                         }
                         Button { path.append(.reference) } label: {
                             ToolTile(symbol: "ipad.and.iphone", title: "Referenz-Abgleich",

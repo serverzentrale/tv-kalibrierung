@@ -63,6 +63,31 @@
 
   function urlFor(file) { return base + "clips/" + file; }
 
+  // AVPlay will für Dateien aus dem App-Paket je nach TV-Generation eine andere Schreibweise. Alle
+  // Möglichkeiten der Reihe nach probieren und die funktionierende merken.
+  function avCandidates(file) {
+    var rel = "clips/" + file;
+    var list = [];
+    var path = decodeURIComponent(base.replace(/^file:\/\//, "")) + rel;
+    list.push(path);                                   // /opt/usr/…/res/wgt/clips/…
+    list.push("file://" + path);                       // file:///opt/usr/…
+    try {
+      var pkg = tizen.application.getCurrentApplication().appInfo.packageId;
+      ["/opt/usr/apps/", "/opt/usr/globalapps/"].forEach(function (root) {
+        list.push(root + pkg + "/res/wgt/" + rel);
+      });
+    } catch (e) {}
+    try {
+      if (tizen.filesystem.toURI) list.push(tizen.filesystem.toURI("wgt-package/" + rel));
+    } catch (e) {}
+    list.push(base + rel);
+    var seen = {}, out = [];
+    var pref = localStorage.getItem("avStyle");
+    list.forEach(function (u, i) { if (!seen[u]) { seen[u] = 1; out.push({ url: u, style: String(i) }); } });
+    if (pref !== null) out.sort(function (a, b) { return (b.style === pref) - (a.style === pref); });
+    return out;
+  }
+
   function stopVideo() {
     clearTimeout(loopTimer);
     try { if (hasWebapis) webapis.avplay.stop(); } catch (e) {}
@@ -73,9 +98,26 @@
     state.playing = false;
   }
 
-  function playAV(url, loop) {
+  function playAV(file, loop, tries) {
+    tries = tries || avCandidates(file);
+    if (!tries.length) {
+      // Keine Schreibweise ging: auf HTML5-Video umschalten.
+      engine = "html5";
+      localStorage.setItem("engine", engine);
+      document.body.classList.add("html5");
+      bar("AVPlay ging nicht – nutze HTML5-Video");
+      playHTML5(urlFor(file), loop);
+      return;
+    }
+    var cand = tries[0], rest = tries.slice(1);
     var av = webapis.avplay;
-    av.open(url);
+    var retry = function (why) {
+      try { av.stop(); } catch (e) {}
+      try { av.close(); } catch (e) {}
+      state.error = why + " – nächster Versuch";
+      playAV(file, loop, rest);
+    };
+    try { av.open(cand.url); } catch (e) { retry("open: " + e.message); return; }
     av.setDisplayRect(0, 0, 1920, 1080);
     try { av.setDisplayMethod("PLAYER_DISPLAY_MODE_FULL_SCREEN"); } catch (e) {}
     av.setListener({
@@ -85,18 +127,20 @@
         try { av.stop(); } catch (e) {}
         av.prepareAsync(function () { av.play(); }, function () {});
       },
-      onerror: function (err) { state.error = "Wiedergabefehler: " + err; report(); bar(state.error); }
+      onerror: function (err) {
+        if (!state.playing && String(err).indexOf("INVALID_URI") >= 0) { retry(String(err)); return; }
+        state.error = "Wiedergabefehler: " + err; report(); bar(state.error);
+      }
     });
     av.prepareAsync(function () {
       av.play();
+      localStorage.setItem("avStyle", cand.style);
       document.body.classList.add("playing");
       state.playing = true;
       state.error = null;
       report();
     }, function (err) {
-      state.error = "Video ließ sich nicht öffnen (" + err + ")";
-      report();
-      bar(state.error + " – Gelb: andere Videoausgabe");
+      retry("prepare: " + err);
     });
   }
 
@@ -128,7 +172,7 @@
     var url = urlFor(file);
     document.body.classList.toggle("html5", engine === "html5");
     try {
-      if (engine === "avplay" && hasWebapis) playAV(url, !seq); else playHTML5(url, !seq);
+      if (engine === "avplay" && hasWebapis) playAV(file, !seq); else playHTML5(url, !seq);
     } catch (e) {
       state.error = "Fehler: " + e.message;
       report();

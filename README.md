@@ -21,6 +21,28 @@ von Slidebean sind nicht Teil der Lizenz und wurden ersetzt. Die ursprüngliche 
   die App mit einem normalen Apple-Account selbst signieren lässt).
 - GitHub Actions baut bei jedem Push eine **unsignierte IPA** (Release „neueste“).
 
+## TV-App, iPad-Zentrale und automatische Steuerung
+
+- **`tv-app/`** – Samsung-TV-App (Tizen, `TV-Kalibrierung.wgt` im Release). Spielt die Testbilder in SDR, HDR10
+  und HDR10+ als Videos in Dauerschleife (HDR geht in TV-Apps nur über Video). Sucht die iPad-Zentrale selbst im
+  WLAN (Port 8787). Ohne iPad: ◀ ▶ Testbild, ▲ ▼ Format, Rot Schnellprüfung, Grün Punktsuche, Gelb andere
+  Videoausgabe, Blau Schwarz, OK Übersicht (Verbindung, HDR-Fähigkeiten).
+- **iPad** – dieselbe App. Unter „Zentrale & Referenzanzeige“ läuft der Server; TV und iPhone verbinden sich.
+  Ziel TV / iPad / beide, Format, Testbild weiter/zurück. Die iPad-Anzeige zeigt dieselben Videos, HDR10 im
+  Referenzmodus normgerecht.
+- **iPhone** – findet die Zentrale über Bonjour. Die Kalibrierschritte, die Messabläufe (Schnellprüfung,
+  Punktsuche) und der Referenz-Abgleich schalten die Testbilder selbst. Im Live-Messgerät eine Leiste zum
+  Vergleichen iPad ↔ TV.
+- **`tools/make_clips.py`** erzeugt alle Videos (`clips/`), exakt nach `Patterns.swift`; HDR10+ mit eigenen
+  ST-2094-40-Metadaten (MaxSCL usw.) in jedem Bild.
+
+### TV-App installieren
+1. Am TV: Apps → im Apps-Bereich auf der Fernbedienung **1 2 3 4 5** → Entwicklermodus **an**, IP des PCs eintragen,
+   TV neu starten.
+2. `TV-Kalibrierung.wgt` aus dem Release laden und mit **Apps2Samsung** (oder Tizen Studio mit Samsung-Zertifikat)
+   installieren.
+3. App starten, OK drücken: Die Übersicht zeigt, ob das iPad gefunden wurde und was der TV an HDR kann.
+
 ## Testbild-Seite (iPad + AirPlay)
 
 `web/index.html` zeigt die Testbilder der App dauerhaft an (ohne YouTube), mit Weiter/Zurück per Tippen und den
